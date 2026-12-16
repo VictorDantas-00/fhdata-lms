@@ -1,0 +1,86 @@
+// Pessoas, papéis e login por e-mail e senha. Ninguém é apagado: quem sai vira `inativo`
+// (exceção ao hard delete do ADR-0011, ver docs/db/modelo-de-dados.md) e as FKs para
+// `usuarios` são Restrict para que o banco recuse apagar quem tem histórico.
+
+enum PapelUsuario {
+  colaborador
+  gestor
+  admin
+
+  @@map("papeis_usuario")
+}
+
+enum SituacaoUsuario {
+  ativo
+  inativo
+
+  @@map("situacoes_usuario")
+}
+
+model Usuario {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Sempre em minúsculas (CHECK usuarios_email_minusculo).
+  email     String          @unique
+  nome      String
+  papel     PapelUsuario    @default(colaborador)
+  situacao  SituacaoUsuario @default(ativo)
+  /// Nulo no topo da hierarquia: quem não responde a ninguém dentro da plataforma.
+  gestorId  String?         @map("gestor_id") @db.Uuid
+  /// Nulo para quem não pertence a uma área (ex.: admin da plataforma).
+  areaId    String?         @map("area_id") @db.Uuid
+  /// Cargo atual na escada de carreira; nulo para quem está fora dela.
+  nivelId   String?         @map("nivel_id") @db.Uuid
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  gestor             Usuario?           @relation("GestorDoUsuario", fields: [gestorId], references: [id], onDelete: SetNull)
+  liderados          Usuario[]          @relation("GestorDoUsuario")
+  area               Area?              @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  nivel              Nivel?             @relation("CargoDoUsuario", fields: [nivelId], references: [id], onDelete: Restrict)
+  credencial         Credencial?
+  sessoes            Sessao[]
+  matriculas         Matricula[]
+  etapasAvaliadas    EtapaNivel[]       @relation("AvaliadorDaEtapa")
+  enviosAvaliados    EnvioCertificado[] @relation("AvaliadorDoEnvio")
+  promocoesAprovadas Promocao[]         @relation("AprovadorDaPromocao")
+
+  @@index([gestorId])
+  @@index([areaId])
+  @@index([nivelId])
+  @@map("usuarios")
+}
+
+model Credencial {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId        String    @unique @map("usuario_id") @db.Uuid
+  /// Hash argon2id da senha; a senha em si nunca é gravada.
+  senhaHash        String    @map("senha_hash")
+  /// Verdadeiro enquanto a senha for a temporária criada pelo admin.
+  trocaObrigatoria Boolean   @default(true) @map("troca_obrigatoria")
+  tentativasFalhas Int       @default(0) @map("tentativas_falhas")
+  /// Nulo quando a conta não está bloqueada por excesso de tentativas.
+  bloqueadaAte     DateTime? @map("bloqueada_ate") @db.Timestamptz
+  senhaAlteradaEm  DateTime  @default(now()) @map("senha_alterada_em") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("credenciais")
+}
+
+model Sessao {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId String   @map("usuario_id") @db.Uuid
+  /// SHA-256 do token do cookie: vazar a tabela não entrega sessões válidas.
+  tokenHash String   @unique @map("token_hash")
+  expiraEm  DateTime @map("expira_em") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([expiraEm])
+  @@map("sessoes")
+}
