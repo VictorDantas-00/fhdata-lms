@@ -942,7 +942,7 @@
   resolved "https://registry.yarnpkg.com/@node-rs/argon2-win32-x64-msvc/-/argon2-win32-x64-msvc-2.2.2.tgz#f6d22df15e025c7ff5ab65ce9438556a45c65993"
   integrity sha512-dQOO9S4QKBaVul0Uyk/2quJc/OBeHNZRJP+GZZTy1A5kYIaAfIJGHUYLY6oFoAlcuLIkdFouLaHX3fCl8tZm/w==
 
-"@node-rs/argon2@2":
+"@node-rs/argon2@^2.2.2":
   version "2.2.2"
   resolved "https://registry.yarnpkg.com/@node-rs/argon2/-/argon2-2.2.2.tgz#66bcc96121ff5b20871ebb53e79da493d72ea4b7"
   integrity sha512-NtdlPPWtR5U4BxX5EGJYza+UklNaoWORmkaKCMqf/nyKeXWKVwNt8KfQoRpNT7OB1DcEwmePafO4wZyW+sbfCQ==
