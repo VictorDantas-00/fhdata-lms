@@ -1,85 +1,43 @@
-# fhdata-lms — Next.js
+# fhdata-lms
 
-O **primeiro dos templates da FH**, e a base dos demais. Dá ao time que constrói o MVP
-uma base pronta e consistente, de modo que a **passagem de bastão** para o time da
-plataforma definitiva aconteça sem atrito: mesma estrutura de pastas, mesmas convenções e
-mesmo fluxo de desenvolvimento.
+Plataforma de gestão de aprendizado (LMS) interna da FH Data Analysis.
 
-O processo de sessão — hooks de estado, comandos, skills, contrato — **não mora aqui**.
-Ele vem do [`fh-kit`](https://github.com/fhdataanalysis-projects/fh-kit), instalado por
-uma linha, e é o mesmo em todos os templates, inclusive nos que não são Next:
+O conteúdo vem do **Roadmap Tech**, o roadmap de carreira da empresa:
 
-```bash
-# atualizar o kit neste projeto
-yarn kit:sync --de <clone do fh-kit>/packages/kit --com <clone do fh-kit>/packages/kit-next
+- o **curso básico**, comum a todos;
+- os **grupos de área**: Dev, Dados, Design e Gestão, com seus ramos (Dev, DevOps, DevSec,
+  Tester, BI, Engenharia, UX/UI…);
+- os **níveis**, de estagiário a tech lead, com exercícios, erros comuns, verificações de
+  promoção e certificados gratuitos.
 
-# instalar do zero, em outro projeto, sem clonar
-npx -y -p "git+ssh://git@github.com/fhdataanalysis-projects/fh-kit.git#v1.9.1" fh-kit-next instalar --em .
-```
+O que o LMS acrescenta é **controle sobre quem está consumindo esses cursos**:
 
-**Arquivo do kit não se edita aqui.** Ele é do `fh-kit`: mude lá, suba a versão, sincronize.
-O `.prettierignore` deste repositório os exclui de propósito — formatá-los localmente os faz
-divergir da origem, e o `sync` passa a apontá-los como mudados para sempre.
+- **Colaborador:** vê a sua trilha, marca o que concluiu, envia certificados e acompanha o
+  que falta para o próximo nível.
+- **Gestor:** vê o time — quem está matriculado em quê, quem está parado, quem está pronto
+  para a verificação de promoção.
+- **Admin:** mantém o catálogo (trilhas, ramos, níveis e cursos) e as pessoas.
 
-> ⚠️ **Antes de escrever código, leia o [`AGENTS.md`](./AGENTS.md).**
-> Este projeto usa o **Next.js 16**, que traz breaking changes em relação a versões
-> anteriores (ex.: `middleware` foi renomeado para `proxy`). Consulte a documentação
-> em `node_modules/next/dist/docs/` quando estiver na dúvida.
+> ⚠️ **Antes de escrever código, leia o [`AGENTS.md`](./AGENTS.md) e o
+> [`CLAUDE.md`](./CLAUDE.md).** Este projeto usa o **Next.js 16**, que traz breaking changes
+> em relação a versões anteriores (ex.: `middleware` foi renomeado para `proxy`).
 
-## Começando um projeto a partir deste boilerplate
+## Origem
 
-Este repositório é um **template**: você não trabalha nele diretamente, e sim cria um
-projeto novo a partir dele. Escolha um dos caminhos abaixo.
+Criado a partir do [`template-base`](https://github.com/fhdataanalysis-projects/template-base)
+da FH, com o [`fh-kit`](https://github.com/fhdataanalysis-projects/fh-kit) v1.13.0 instalado.
+O processo de sessão (hooks, comandos, skills) vem do kit. **Arquivo do kit não se edita
+aqui**: mude no `fh-kit`, suba a versão e rode `yarn kit:sync`.
 
-### Opção A — "Use this template" (recomendado)
-
-Como o repositório está marcado como **template** no GitHub, o jeito mais simples é
-clicar em **“Use this template” → “Create a new repository”** na página do repositório
-(ou usar `gh repo create <seu-projeto> --template <sua-org>/<seu-boilerplate>`). O GitHub
-cria um repositório **novo e independente**, já sem o histórico de commits do boilerplate —
-não precisa recomeçar o `.git` na mão. Depois é só clonar o seu repo e instalar:
+## Começando
 
 ```bash
-git clone <url-do-seu-repo> meu-projeto
-cd meu-projeto
+git clone git@github.com:fhdataanalysis-projects/fhdata-lms.git
+cd fhdata-lms
 yarn install
 cp .env.example .env.local
+yarn dev:up   # ou `yarn dev` sem Docker — ver "Como subir o projeto"
 ```
-
-### Opção B — Clone manual (CLI)
-
-Se preferir (ou não tiver acesso ao "Use this template"), clone e recomece o histórico
-você mesmo.
-
-> **Pré-requisito de acesso:** ter permissão no repositório do boilerplate e o host SSH
-> correspondente configurado no seu `~/.ssh/config` (é o alias usado na URL de `origin`).
-
-```bash
-# 1. Clone o boilerplate com o nome do SEU projeto
-git clone git@<seu-host-git>:<sua-org>/<seu-boilerplate>.git meu-projeto
-cd meu-projeto
-
-# 2. Recomece o histórico do zero (o seu projeto não herda os commits do boilerplate)
-rm -rf .git
-git init
-git add -A
-git commit -m "chore: início a partir do boilerplate FH"
-
-# 3. Aponte para o repositório do SEU projeto e publique
-git remote add origin <url-do-seu-repo>
-git push -u origin main
-
-# 4. Instale as dependências e prepare o ambiente
-yarn install
-cp .env.example .env.local
-```
-
-Depois disso, ajuste o campo `name` no [`package.json`](./package.json), leia o
-[`AGENTS.md`](./AGENTS.md) e siga para [**Como subir o projeto**](#como-subir-o-projeto-para-desenvolvimento).
-
-> Prefere não clonar o histórico? Se o boilerplate estiver espelhado em um host
-> suportado (GitHub/GitLab), dá para baixar só os arquivos com
-> `npx degit <owner>/<repo> meu-projeto` — que já vem sem `.git`, pulando o passo 2.
 
 ## Stack
 
@@ -163,7 +121,7 @@ montada a partir dos componentes em `shared/components`, do átomo ao organismo.
 
 ## Documentação viva (docs-as-code)
 
-O boilerplate já vem com uma **estrutura de documentação viva** em [`docs/`](./docs), no mesmo
+O projeto já vem com uma **estrutura de documentação viva** em [`docs/`](./docs), no mesmo
 espírito da passagem de bastão: mesma organização em todo projeto da FH, para que ninguém
 precise adivinhar onde a informação mora. Seguimos **docs-as-code** — tudo é Markdown
 versionado, revisado em PR e **atualizado no mesmo PR que muda o código**.
@@ -236,7 +194,7 @@ Acesse **http://localhost:3000**. A página inicial de boas-vindas está em
 
 ## Testes
 
-O boilerplate usa **Vitest** + **Testing Library** (ambiente `jsdom`).
+O projeto usa **Vitest** + **Testing Library** (ambiente `jsdom`).
 
 Os testes ficam **co-localizados** com o código, em uma pasta `__tests__/` ao lado da
 camada que cobrem (ou como arquivos `*.test.ts`/`*.test.tsx` avulsos):
@@ -264,7 +222,7 @@ git.
 
 ## Qualidade de código com SonarQube
 
-O boilerplate traz um **SonarQube 100% local** (via Docker) para análise estática de
+O projeto traz um **SonarQube 100% local** (via Docker) para análise estática de
 bugs, code smells e vulnerabilidades. Nada é enviado para fora.
 
 ```bash
@@ -283,7 +241,7 @@ yarn sonar:down   # derruba o servidor do Sonar e remove seus volumes
 
 ## Observabilidade (OpenTelemetry)
 
-O boilerplate já vem instrumentado com o SDK do **OpenTelemetry** para exportar
+O projeto já vem instrumentado com o SDK do **OpenTelemetry** para exportar
 **métricas** via OTLP/HTTP. A ideia é ser "plugável": em produção a infra sobe um
 sidecar **OTel Collector** no mesmo pod e a app só envia métricas para
 `localhost:4318` — a app **nunca** conhece o hub de observabilidade.
@@ -363,7 +321,7 @@ linha **6.x**, compatível com Node 20, e `tsx` para rodar o seed em TypeScript)
 falta a conexão: copie `.env.example` para `.env.local` — o `DATABASE_URL` já vem
 apontado para o Postgres do `docker-compose.dev.yml`.
 
-> Usamos a linha **Prisma 6** de propósito: a 7 exige Node ≥ 22 e o boilerplate roda
+> Usamos a linha **Prisma 6** de propósito: a 7 exige Node ≥ 22 e o projeto roda
 > em **Node 20** (imagem `node:20-alpine`). Ao subir o projeto para Node 22+, dá para
 > migrar para a 7 — a config em `prisma.config.ts` já segue o formato dela.
 
@@ -397,7 +355,7 @@ yarn dev:up                  # sobe app + postgres + storage
 
 Navegador de arquivos (filer UI) para conferir uploads: **http://localhost:9004**.
 
-> O boilerplate não traz client S3 pronto (presign, upload, download) — é decisão de
+> O projeto não traz client S3 pronto (presign, upload, download) — é decisão de
 > cada projeto, feita com o `@aws-sdk/client-s3` apontado para `S3_ENDPOINT`. Em
 > produção, aponte as mesmas envs para o S3 gerenciado da infra.
 
@@ -430,7 +388,7 @@ Navegador de arquivos (filer UI) para conferir uploads: **http://localhost:9004*
 
 ## SEO (robots.txt e sitemap.xml)
 
-O boilerplate entrega `robots.txt` e `sitemap.xml` via **metadata routes** do Next.js —
+O projeto entrega `robots.txt` e `sitemap.xml` via **metadata routes** do Next.js —
 arquivos TypeScript em `src/app/` que o framework compila e serve nos endpoints padrão.
 Crawlers leem texto/XML puro, sem saber que há código por baixo.
 

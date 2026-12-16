@@ -2,6 +2,31 @@
 
 ---
 
+# fhdata-lms
+
+Plataforma de gestão de aprendizado (LMS) interna da FH. O conteúdo vem do **Roadmap Tech**,
+o roadmap de carreira da empresa: o curso básico, os grupos de área (Dev, Dados, Design e
+Gestão) com seus ramos (Dev, DevOps, DevSec, Tester, BI, Engenharia, UX/UI…) e os níveis de
+estagiário a tech lead, com exercícios, verificações de promoção e certificados.
+
+O que este projeto acrescenta ao roadmap é **controle**: quem está matriculado em qual
+trilha, o progresso de cada pessoa por curso e por nível, quem concluiu, e a visão do
+gestor sobre o time.
+
+## Domínios previstos
+
+| Domínio | Responsabilidade |
+|---|---|
+| `catalogo` | Trilhas, ramos, níveis e cursos importados do Roadmap Tech |
+| `usuarios` | Pessoas, cargo, área e nível atual; papéis (colaborador, gestor, admin) |
+| `matriculas` | Vínculo pessoa ↔ trilha/curso, com início e situação |
+| `progresso` | Conclusão de cursos e exercícios, certificados enviados, verificações de promoção |
+| `relatorios` | Visões do gestor: consumo por área, por pessoa, por nível |
+
+Cada domínio segue o molde de `src/server/example/` e ganha seu `prisma/schema/<domínio>.prisma`.
+
+---
+
 # Instruções para o Claude Code
 
 ## Padrões de código
