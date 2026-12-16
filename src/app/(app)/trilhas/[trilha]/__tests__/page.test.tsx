@@ -1,7 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import PaginaTrilha, { generateStaticParams } from '@/app/(app)/trilhas/[trilha]/page'
+import PaginaTrilha, {
+  generateMetadata,
+  generateStaticParams,
+} from '@/app/(app)/trilhas/[trilha]/page'
 
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -45,5 +48,20 @@ describe('Página da trilha', () => {
 
   it('gera uma página estática por trilha', async () => {
     expect(await generateStaticParams()).toHaveLength(12)
+  })
+
+  it('usa o nome da trilha no título da aba', async () => {
+    expect(await generateMetadata(paramsDe('qa'))).toEqual({ title: 'QA / testes · FH Trilhas' })
+  })
+
+  it('dá um título neutro para trilha inexistente', async () => {
+    expect(await generateMetadata(paramsDe('nao-existe'))).toEqual({
+      title: 'Trilha não encontrada',
+    })
+  })
+
+  it('diz quando a trilha não conversa com nenhuma outra', async () => {
+    render(await PaginaTrilha(paramsDe('mobile')))
+    expect(screen.getByText('Trilha independente')).toBeInTheDocument()
   })
 })
