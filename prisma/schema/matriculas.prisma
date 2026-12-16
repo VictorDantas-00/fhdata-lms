@@ -1,0 +1,40 @@
+// Vínculo pessoa ↔ trilha. No máximo uma matrícula ativa por (pessoa, trilha): índice
+// único parcial matriculas_uma_ativa_por_trilha, criado à mão na migration.
+
+enum SituacaoMatricula {
+  ativa
+  concluida
+  cancelada
+
+  @@map("situacoes_matricula")
+}
+
+model Matricula {
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String            @map("usuario_id") @db.Uuid
+  trilhaId     String            @map("trilha_id") @db.Uuid
+  /// Nulo só na trilha Básico, que não tem níveis. Muda a cada promoção aprovada.
+  nivelAtualId String?           @map("nivel_atual_id") @db.Uuid
+  situacao     SituacaoMatricula @default(ativa)
+  iniciadaEm   DateTime          @default(now()) @map("iniciada_em") @db.Timestamptz
+  /// Preenchida exatamente quando situacao = concluida (CHECK matriculas_conclusao_coerente).
+  concluidaEm  DateTime?         @map("concluida_em") @db.Timestamptz
+  /// Preenchida exatamente quando situacao = cancelada (CHECK matriculas_cancelamento_coerente).
+  canceladaEm  DateTime?         @map("cancelada_em") @db.Timestamptz
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  usuario    Usuario            @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  trilha     Trilha             @relation(fields: [trilhaId], references: [id], onDelete: Restrict)
+  nivelAtual Nivel?             @relation("NivelAtualDaMatricula", fields: [nivelAtualId], references: [id], onDelete: Restrict)
+  etapas     EtapaNivel[]
+  envios     EnvioCertificado[]
+  promocoes  Promocao[]
+
+  // Alvo das FKs compostas de etapas e envios: garante que o nível pertence à trilha da matrícula.
+  @@unique([id, trilhaId])
+  @@index([usuarioId])
+  @@index([trilhaId])
+  @@index([nivelAtualId])
+  @@map("matriculas")
+}

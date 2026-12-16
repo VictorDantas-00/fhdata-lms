@@ -1,0 +1,132 @@
+// Catálogo do Roadmap Tech no banco. O conteúdo detalhado (o que cada nível domina,
+// exercício, erros comuns) continua em src/server/catalogo/dados/*.ts; aqui ficam só as
+// entidades que matrícula e progresso referenciam, para que o banco garanta a integridade.
+// Populado pelo seed (upsert por slug) a partir dos mesmos arquivos .ts.
+
+enum TipoTrilha {
+  basico
+  carreira
+
+  @@map("tipos_trilha")
+}
+
+enum CorArea {
+  dev
+  ops
+  dados
+  design
+  gestao
+
+  @@map("cores_area")
+}
+
+enum TipoCertificado {
+  certificado
+  selo
+  curso
+  declaracao
+
+  @@map("tipos_certificado")
+}
+
+model Area {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String   @unique
+  nome      String
+  cor       CorArea
+  ordem     Int      @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  trilhas  Trilha[]
+  usuarios Usuario[]
+
+  @@map("areas")
+}
+
+model Trilha {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String     @unique
+  nome      String
+  tipo      TipoTrilha
+  /// Nulo só na trilha do tipo `basico`, que é comum a todas as áreas (CHECK trilhas_area_conforme_tipo).
+  areaId    String?    @map("area_id") @db.Uuid
+  ordem     Int
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  area       Area?         @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  niveis     TrilhaNivel[]
+  matriculas Matricula[]
+
+  @@index([areaId])
+  @@map("trilhas")
+}
+
+model Nivel {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String   @unique
+  nome      String
+  ordem     Int      @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  trilhas           TrilhaNivel[]
+  usuariosNoCargo   Usuario[]     @relation("CargoDoUsuario")
+  matriculasNoNivel Matricula[]   @relation("NivelAtualDaMatricula")
+  promocoesDe       Promocao[]    @relation("PromocaoDe")
+  promocoesPara     Promocao[]    @relation("PromocaoPara")
+
+  @@map("niveis")
+}
+
+model TrilhaNivel {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  trilhaId  String   @map("trilha_id") @db.Uuid
+  nivelId   String   @map("nivel_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  trilha       Trilha                   @relation(fields: [trilhaId], references: [id], onDelete: Cascade)
+  nivel        Nivel                    @relation(fields: [nivelId], references: [id], onDelete: Restrict)
+  certificados TrilhaNivelCertificado[]
+  etapas       EtapaNivel[]
+  envios       EnvioCertificado[]
+
+  @@unique([trilhaId, nivelId])
+  // Alvo das FKs compostas de etapas e envios: garante que o nível pertence à trilha da matrícula.
+  @@unique([id, trilhaId])
+  @@index([nivelId])
+  @@map("trilhas_niveis")
+}
+
+model Certificado {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String          @unique
+  nome      String
+  emissor   String
+  tipo      TipoCertificado
+  url       String
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  niveis TrilhaNivelCertificado[]
+
+  @@map("certificados")
+}
+
+model TrilhaNivelCertificado {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  trilhaNivelId String   @map("trilha_nivel_id") @db.Uuid
+  certificadoId String   @map("certificado_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  trilhaNivel TrilhaNivel        @relation(fields: [trilhaNivelId], references: [id], onDelete: Cascade)
+  certificado Certificado        @relation(fields: [certificadoId], references: [id], onDelete: Restrict)
+  envios      EnvioCertificado[]
+
+  @@unique([trilhaNivelId, certificadoId])
+  @@index([certificadoId])
+  @@map("trilhas_niveis_certificados")
+}

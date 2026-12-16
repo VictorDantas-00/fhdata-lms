@@ -1,5 +1,6 @@
 import { prisma } from './prisma'
-import { seedExample } from './seeders/example.seeder'
+import { seedCatalogo } from './seeders/catalogo.seeder'
+import { seedPrimeiroAdmin } from './seeders/usuarios.seeder'
 
 // Orquestrador do seed.
 //
@@ -10,7 +11,8 @@ import { seedExample } from './seeders/example.seeder'
 async function main() {
   console.log('🌱 Iniciando o seed do banco de dados...')
 
-  await seedExample()
+  await seedCatalogo()
+  await seedPrimeiroAdmin()
 
   console.log('🎉 Seed concluído com sucesso!')
 }

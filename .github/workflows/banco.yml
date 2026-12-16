@@ -1,0 +1,69 @@
+# Aplica as migrations e o seed no banco de produção (Supabase, ADR-0041).
+#
+# Por que existe: migration nunca roda no build da Vercel (um preview não pode alterar
+# o banco de produção), e nem todo mundo tem o ambiente local com acesso ao banco. Este
+# workflow é o caminho padrão: manual, só pela branch main, com a conexão em secret.
+#
+# Secrets do repositório (Settings → Secrets and variables → Actions):
+#   DATABASE_URL_MIGRACAO  Session pooler do Supabase (porta 5432). A "direct connection"
+#                          é só IPv6 e os runners do GitHub são IPv4.
+#   SEED_ADMIN_SENHA       Senha temporária do primeiro admin (só usada na primeira vez;
+#                          a pessoa troca no primeiro acesso).
+name: Banco - migrations e seed
+
+on:
+  workflow_dispatch:
+    inputs:
+      rodar_seed:
+        description: Rodar o seed (catálogo + primeiro admin) depois das migrations
+        type: boolean
+        default: true
+      admin_email:
+        description: E-mail do primeiro admin (só criado se ainda não existir)
+        type: string
+        default: victor.dantas@fhdataanalysis.com
+      admin_nome:
+        description: Nome do primeiro admin
+        type: string
+        default: Victor Dantas
+
+concurrency:
+  group: banco-producao
+  cancel-in-progress: false
+
+jobs:
+  migrar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL_MIGRACAO }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "yarn"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Conferir secret da conexão
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Secret DATABASE_URL_MIGRACAO não configurado."
+            exit 1
+          fi
+
+      - name: Aplicar migrations
+        run: yarn prisma migrate deploy
+
+      - name: Seed
+        if: inputs.rodar_seed
+        env:
+          SEED_ADMIN_EMAIL: ${{ inputs.admin_email }}
+          SEED_ADMIN_NOME: ${{ inputs.admin_nome }}
+          SEED_ADMIN_SENHA: ${{ secrets.SEED_ADMIN_SENHA }}
+        run: yarn prisma db seed

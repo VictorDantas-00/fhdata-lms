@@ -29,19 +29,33 @@ Como a plataforma é publicada. A decisão e o porquê estão no
 
 | Variável | Valor | Por quê |
 |---|---|---|
-| `DATABASE_URL` | URL do transaction pooler, com `?pgbouncer=true&connection_limit=1` | Conexão da app com o Supabase |
+| `DATABASE_URL` | URL do transaction pooler, com `?pgbouncer=true&connection_limit=1` | Conexão da app com o Supabase (tipo **Secret**) |
 | `OTEL_SDK_DISABLED` | `true` | Na Vercel não há o coletor do OpenTelemetry da nossa infra |
 | `NEXT_PUBLIC_BASE_URL` | URL de produção, ex.: `https://fhdata-lms.vercel.app` | Usada pelo sitemap |
 
 4. **Deploy**. Quando terminar, abra a URL e confira a página inicial e `/trilhas/back`.
 
-## 3. Rodar migrations (quando o schema tiver models)
+## 3. Rodar migrations e seed
 
 Migration nunca roda no build da Vercel: um build de preview não pode alterar o banco
-de produção. Rode da sua máquina, apontando para a conexão direta:
+de produção. O caminho padrão é o workflow manual **Banco - migrations e seed**
+(`.github/workflows/banco.yml`), que só roda a partir da `main`:
+
+1. Uma vez: em **GitHub → Settings → Secrets and variables → Actions**, crie
+   - `DATABASE_URL_MIGRACAO`: a URL do **Session pooler** do Supabase (porta `5432`,
+     host `aws-0-sa-east-1.pooler.supabase.com`). A *direct connection* é só IPv6, e os
+     runners do GitHub são IPv4.
+   - `SEED_ADMIN_SENHA`: senha temporária do primeiro admin (mínimo 10 caracteres). Ela só é
+     usada na primeira vez, e a pessoa troca no primeiro acesso.
+2. Depois de cada merge que traga migration nova: **Actions → Banco - migrations e seed →
+   Run workflow**. O seed é idempotente (upsert por slug) e não sobrescreve senha de quem
+   já existe.
+
+Da sua máquina também funciona, apontando para a mesma URL:
 
 ```bash
-DATABASE_URL="<direct connection, porta 5432>" yarn prisma migrate deploy
+DATABASE_URL="<session pooler, porta 5432>" yarn prisma migrate deploy
+DATABASE_URL="<session pooler, porta 5432>" SEED_ADMIN_EMAIL=... SEED_ADMIN_SENHA=... yarn prisma db seed
 ```
 
 ## Segurança

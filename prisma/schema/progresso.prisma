@@ -1,0 +1,106 @@
+// Progresso dentro de cada nível: exercício e verificação (EtapaNivel) e cada certificado
+// pedido pelo nível (EnvioCertificado), com status único avaliado por gestor ou admin;
+// e o histórico de promoções. As FKs compostas (matricula_id, trilha_id) e
+// (trilha_nivel_id, trilha_id) impedem registrar progresso de um nível de outra trilha.
+
+enum TipoEtapa {
+  exercicio
+  verificacao
+
+  @@map("tipos_etapa")
+}
+
+enum SituacaoEntrega {
+  pendente
+  enviada
+  aprovada
+  recusada
+
+  @@map("situacoes_entrega")
+}
+
+model EtapaNivel {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  matriculaId   String          @map("matricula_id") @db.Uuid
+  trilhaId      String          @map("trilha_id") @db.Uuid
+  trilhaNivelId String          @map("trilha_nivel_id") @db.Uuid
+  tipo          TipoEtapa
+  situacao      SituacaoEntrega @default(pendente)
+  /// Link do que foi entregue; opcional porque a verificação pode ser feita ao vivo pelo gestor.
+  evidenciaUrl  String?         @map("evidencia_url")
+  /// Obrigatório quando recusada (CHECK etapas_recusa_com_comentario); opcional na aprovação.
+  comentario    String?
+  /// Preenchida a partir do primeiro envio (CHECK etapas_envio_coerente).
+  enviadaEm     DateTime?       @map("enviada_em") @db.Timestamptz
+  /// Avaliação: ambos preenchidos exatamente quando aprovada ou recusada (CHECK etapas_avaliacao_coerente).
+  avaliadaEm    DateTime?       @map("avaliada_em") @db.Timestamptz
+  avaliadorId   String?         @map("avaliador_id") @db.Uuid
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  matricula   Matricula   @relation(fields: [matriculaId, trilhaId], references: [id, trilhaId], onDelete: Cascade)
+  trilhaNivel TrilhaNivel @relation(fields: [trilhaNivelId, trilhaId], references: [id, trilhaId], onDelete: Restrict)
+  avaliador   Usuario?    @relation("AvaliadorDaEtapa", fields: [avaliadorId], references: [id], onDelete: Restrict)
+
+  @@unique([matriculaId, trilhaNivelId, tipo])
+  @@index([matriculaId, trilhaId])
+  @@index([trilhaNivelId, trilhaId])
+  @@index([avaliadorId])
+  @@index([situacao])
+  @@map("etapas_nivel")
+}
+
+model EnvioCertificado {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  matriculaId   String          @map("matricula_id") @db.Uuid
+  trilhaId      String          @map("trilha_id") @db.Uuid
+  trilhaNivelId String          @map("trilha_nivel_id") @db.Uuid
+  certificadoId String          @map("certificado_id") @db.Uuid
+  situacao      SituacaoEntrega @default(pendente)
+  /// Link do certificado; obrigatório a partir do envio (CHECK envios_envio_coerente).
+  url           String?
+  /// Obrigatório quando recusado (CHECK envios_recusa_com_comentario).
+  comentario    String?
+  /// Preenchida a partir do primeiro envio (CHECK envios_envio_coerente).
+  enviadoEm     DateTime?       @map("enviado_em") @db.Timestamptz
+  /// Avaliação: ambos preenchidos exatamente quando aprovado ou recusado (CHECK envios_avaliacao_coerente).
+  avaliadoEm    DateTime?       @map("avaliado_em") @db.Timestamptz
+  avaliadorId   String?         @map("avaliador_id") @db.Uuid
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  matricula   Matricula              @relation(fields: [matriculaId, trilhaId], references: [id, trilhaId], onDelete: Cascade)
+  trilhaNivel TrilhaNivel            @relation(fields: [trilhaNivelId, trilhaId], references: [id, trilhaId], onDelete: Restrict)
+  requisito   TrilhaNivelCertificado @relation(fields: [trilhaNivelId, certificadoId], references: [trilhaNivelId, certificadoId], onDelete: Restrict)
+  avaliador   Usuario?               @relation("AvaliadorDoEnvio", fields: [avaliadorId], references: [id], onDelete: Restrict)
+
+  @@unique([matriculaId, trilhaNivelId, certificadoId])
+  @@index([matriculaId, trilhaId])
+  @@index([trilhaNivelId, trilhaId])
+  @@index([trilhaNivelId, certificadoId])
+  @@index([avaliadorId])
+  @@index([situacao])
+  @@map("envios_certificado")
+}
+
+model Promocao {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  matriculaId   String   @map("matricula_id") @db.Uuid
+  deNivelId     String   @map("de_nivel_id") @db.Uuid
+  paraNivelId   String   @map("para_nivel_id") @db.Uuid
+  aprovadoPorId String   @map("aprovado_por_id") @db.Uuid
+  aprovadaEm    DateTime @default(now()) @map("aprovada_em") @db.Timestamptz
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  matricula   Matricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+  deNivel     Nivel     @relation("PromocaoDe", fields: [deNivelId], references: [id], onDelete: Restrict)
+  paraNivel   Nivel     @relation("PromocaoPara", fields: [paraNivelId], references: [id], onDelete: Restrict)
+  aprovadoPor Usuario   @relation("AprovadorDaPromocao", fields: [aprovadoPorId], references: [id], onDelete: Restrict)
+
+  @@index([matriculaId])
+  @@index([deNivelId])
+  @@index([paraNivelId])
+  @@index([aprovadoPorId])
+  @@map("promocoes")
+}
