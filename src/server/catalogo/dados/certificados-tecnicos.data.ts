@@ -1,0 +1,275 @@
+import type { Certificado } from '@/server/catalogo/catalogo.types'
+
+const HACKERRANK = 'HackerRank'
+const ANTHROPIC = 'Anthropic Academy'
+const FREECODECAMP = 'freeCodeCamp'
+const GOOGLE_SKILLS = 'Google Skills'
+const UMA_TENTATIVA = 'Só uma tentativa, sem refazer.'
+
+export const certificadosTecnicos: Record<string, Certificado> = {
+  'hr-ps-basic': {
+    nome: 'Problem Solving (Basic)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/problem_solving_basic',
+    nota: 'Prova gratuita e cronometrada: 1h30 e 2 questões.',
+  },
+  'hr-js-basic': {
+    nome: 'JavaScript (Basic)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/javascript_basic',
+    nota: 'Prova gratuita: 1h30 e 2 questões.',
+  },
+  'hr-js-inter': {
+    nome: 'JavaScript (Intermediate)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/javascript_intermediate/a4rbrfgp0f0',
+    nota: 'Prova gratuita: 90 min.',
+  },
+  'hr-react-basic': {
+    nome: 'React (Basic)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/react_basic',
+    nota: `${UMA_TENTATIVA} 1h30 e 2 questões.`,
+  },
+  'hr-python-basic': {
+    nome: 'Python (Basic)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/python_basic',
+    nota: 'Prova gratuita: 1h30 e 2 questões.',
+  },
+  'hr-node-basic': {
+    nome: 'Node (Basic)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/nodejs_basic/fjfj7g8s6ns',
+    nota: `${UMA_TENTATIVA} 60 min.`,
+  },
+  'hr-node-inter': {
+    nome: 'Node.js (Intermediate)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/nodejs_intermediate',
+    nota: `${UMA_TENTATIVA} 1h e 2 questões.`,
+  },
+  'hr-rest-inter': {
+    nome: 'REST API (Intermediate)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/rest_api_intermediate',
+    nota: `${UMA_TENTATIVA} 1h30 e 2 questões.`,
+  },
+  'hr-sql-inter': {
+    nome: 'SQL (Intermediate)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/sql_intermediate',
+    nota: 'Prova gratuita: 35 min e 2 questões.',
+  },
+  'hr-sql-adv': {
+    nome: 'SQL (Advanced)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/sql_advanced',
+    nota: 'Prova gratuita.',
+  },
+  'hr-css-basic': {
+    nome: 'CSS (Basic)',
+    emissor: HACKERRANK,
+    tipo: 'certificado',
+    url: 'https://www.hackerrank.com/skills-verification/css',
+    nota: `${UMA_TENTATIVA} 20 min e 8 questões.`,
+  },
+  'an-fluency': {
+    nome: 'AI Fluency: Framework & Foundations',
+    emissor: ANTHROPIC,
+    tipo: 'certificado',
+    url: 'https://anthropic.skilljar.com/ai-fluency-framework-foundations',
+    nota: 'Gratuito. O certificado de conclusão vem depois da avaliação final.',
+  },
+  'an-code': {
+    nome: 'Claude Code in Action',
+    emissor: ANTHROPIC,
+    tipo: 'certificado',
+    url: 'https://anthropic.skilljar.com/claude-code-in-action',
+    nota: 'Sessões longas e pouco supervisionadas: planejar, configurar, automatizar e verificar. Tem quiz final.',
+  },
+  'an-mcp': {
+    nome: 'Introduction to Model Context Protocol',
+    emissor: ANTHROPIC,
+    tipo: 'certificado',
+    url: 'https://anthropic.skilljar.com/introduction-to-model-context-protocol',
+    nota: 'Servidores e clientes MCP em Python. 16 aulas, cerca de 1h de vídeo e 1 quiz.',
+  },
+  'an-skills': {
+    nome: 'Introduction to Agent Skills',
+    emissor: ANTHROPIC,
+    tipo: 'certificado',
+    url: 'https://anthropic.skilljar.com/introduction-to-agent-skills',
+    nota: 'Criar, configurar e compartilhar skills. 6 aulas, cerca de 30 min.',
+  },
+  'an-mcp-adv': {
+    nome: 'MCP: Advanced Topics',
+    emissor: ANTHROPIC,
+    tipo: 'certificado',
+    url: 'https://anthropic.skilljar.com/model-context-protocol-advanced-topics',
+    nota: 'Padrões de produção: sampling, notificações e transportes. 15 aulas e 2 quizzes.',
+  },
+  'sec-ssdf': {
+    nome: 'Developing Secure Software (LFD121)',
+    emissor: 'OpenSSF e Linux Foundation',
+    tipo: 'certificado',
+    url: 'https://training.linuxfoundation.org/training/developing-secure-software-lfd121/',
+    nota: 'Curso de 14 a 18 horas, com certificado gratuito válido por 2 anos. Faça pela página da Linux Foundation: na edX o certificado é pago.',
+  },
+  'sec-cisco': {
+    nome: 'Introduction to Cybersecurity',
+    emissor: 'Cisco Networking Academy',
+    tipo: 'selo',
+    url: 'https://skillsforall.com/course/introduction-to-cybersecurity',
+    nota: 'Curso gratuito e no seu ritmo. A aprovação na prova final dá um selo digital da Cisco no Credly.',
+    links: [
+      {
+        titulo: 'Curso (Skills for All)',
+        url: 'https://skillsforall.com/course/introduction-to-cybersecurity',
+      },
+      {
+        titulo: 'Selo no Credly',
+        url: 'https://www.credly.com/org/cisco/badge/introduction-to-cybersecurity',
+      },
+    ],
+  },
+  'sec-fortinet': {
+    nome: 'NSE 1, 2 e 3: cibersegurança e firewall',
+    emissor: 'Fortinet Training Institute',
+    tipo: 'selo',
+    url: 'https://training.fortinet.com/local/staticpage/view.php?page=nse_1',
+    nota: 'Treinamento gratuito, com selo digital em cada nível. O NSE 3 é sobre o FortiGate e vale 2 anos.',
+    links: [
+      {
+        titulo: 'NSE 1: Cybersecurity and Cloud Fundamentals',
+        url: 'https://training.fortinet.com/local/staticpage/view.php?page=nse_1',
+      },
+      {
+        titulo: 'NSE 2: Next Generation Firewall',
+        url: 'https://training.fortinet.com/local/staticpage/view.php?page=nse_2',
+      },
+      {
+        titulo: 'NSE 3: FortiGate Operator',
+        url: 'https://training.fortinet.com/local/staticpage/view.php?page=nse_3',
+      },
+    ],
+  },
+  'ev-lgpd': {
+    nome: 'Fundamentos da LGPD (15h)',
+    emissor: 'Escola Virtual.Gov',
+    tipo: 'certificado',
+    url: 'https://www.escolavirtual.gov.br/curso/153',
+    nota: 'Certificado com código de validação; exige 60% de aproveitamento.',
+  },
+  'fcc-rwd': {
+    nome: 'Responsive Web Design',
+    emissor: FREECODECAMP,
+    tipo: 'certificado',
+    url: 'https://www.freecodecamp.org/learn/responsive-web-design-v9/',
+    nota: 'Versão nova (v9): 5 projetos e exame final. HTML, CSS e acessibilidade.',
+  },
+  'fcc-js': {
+    nome: 'JavaScript Certification',
+    emissor: FREECODECAMP,
+    tipo: 'certificado',
+    url: 'https://www.freecodecamp.org/learn/javascript-v9/',
+    nota: 'Versão nova (v9): 5 projetos e exame final. Base para o TypeScript.',
+  },
+  'fcc-front': {
+    nome: 'Front-End Development Libraries',
+    emissor: FREECODECAMP,
+    tipo: 'certificado',
+    url: 'https://www.freecodecamp.org/learn/front-end-development-libraries-v9/',
+    nota: 'Versão nova (v9): React, TypeScript, 5 projetos e exame final.',
+  },
+  'fcc-back': {
+    nome: 'Back-End Development and APIs',
+    emissor: FREECODECAMP,
+    tipo: 'certificado',
+    url: 'https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/',
+    nota: 'Versão nova (v9): 5 projetos e exame final.',
+  },
+  'gdev-flutter': {
+    nome: 'Build apps with Flutter',
+    emissor: 'Google Developers',
+    tipo: 'selo',
+    url: 'https://developers.google.com/learn/pathways/intro-to-flutter',
+    nota: 'O selo sai com um quiz de três perguntas: evidência fraca.',
+  },
+  'gskills-flutter': {
+    nome: 'Flutter Essentials',
+    emissor: GOOGLE_SKILLS,
+    tipo: 'selo',
+    url: 'https://www.cloudskillsboost.google/course_templates/721',
+    nota: 'Curso introdutório de 5h30.',
+  },
+  'aws-essentials': {
+    nome: 'Cloud Practitioner Essentials',
+    emissor: 'AWS Skill Builder',
+    tipo: 'selo',
+    url: 'https://aws.amazon.com/training/badges/',
+    nota: 'Selo gratuito: 5 cursos e uma avaliação com 80% ou mais. Nossa nuvem é GCP: serve para o vocabulário.',
+    links: [
+      { titulo: 'Como ganhar o selo (AWS)', url: 'https://aws.amazon.com/training/badges/' },
+      {
+        titulo: 'Sobre o curso',
+        url: 'https://aws.amazon.com/blogs/training-and-certification/new-aws-cloud-practitioner-essentials',
+      },
+    ],
+  },
+  'gcp-conclusao': {
+    nome: 'Google Cloud Computing Foundations: Cloud Computing Fundamentals (8h)',
+    emissor: GOOGLE_SKILLS,
+    tipo: 'selo',
+    url: 'https://www.skills.google/course_templates/153',
+    nota: 'Curso introdutório com selo de conclusão.',
+  },
+  'gcp-dev': {
+    nome: 'Cloud Developer Learning Path (GCP)',
+    emissor: GOOGLE_SKILLS,
+    tipo: 'selo',
+    url: 'https://www.skills.google/paths/19',
+    nota: 'Trilha de cursos e skill badges para desenvolvedor. Usa os 35 créditos gratuitos por mês.',
+  },
+  'lf-k8s': {
+    nome: 'Introduction to Kubernetes (LFS158x)',
+    emissor: 'Linux Foundation',
+    tipo: 'curso',
+    url: 'https://training.linuxfoundation.org/training/introduction-to-kubernetes/',
+    nota: 'Só o curso é gratuito; não há certificado gratuito confirmado.',
+    links: [
+      {
+        titulo: 'Página na Linux Foundation',
+        url: 'https://training.linuxfoundation.org/training/introduction-to-kubernetes/',
+      },
+      {
+        titulo: 'Curso na edX (LFS158x)',
+        url: 'https://edx.org/es/course/introduction-kubernetes-linuxfoundationx-lfs158x',
+      },
+    ],
+  },
+  testguild: {
+    nome: 'Playwright com TypeScript',
+    emissor: 'TestGuild',
+    tipo: 'certificado',
+    url: 'https://testguild.com/course/playwright-typescript/',
+    nota: 'Curso gratuito, com certificado de conclusão. Cadastro com nome e e-mail.',
+  },
+  'lt-selenium': {
+    nome: 'Selenium JavaScript 101',
+    emissor: 'LambdaTest (TestMu AI)',
+    tipo: 'certificado',
+    url: 'https://www.lambdatest.com/certifications/selenium-javascript-101',
+    nota: 'Certificação gratuita, em duas rodadas (vídeos e prova).',
+  },
+}

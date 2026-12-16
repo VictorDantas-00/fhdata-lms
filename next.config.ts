@@ -8,12 +8,11 @@ import type { NextConfig } from 'next'
  * `headers()` é verificado antes do filesystem. Ref.: `node_modules/next/dist/
  * docs/01-app/03-api-reference/05-config/01-next-config-js/headers.md`.
  *
- * O único que NÃO vem pronto é o Content-Security-Policy: ele é específico de
- * cada app (fontes de script/estilo, nonce por request, etc.) e uma CSP mal
- * configurada quebra a aplicação. Por isso fica como molde comentado abaixo —
- * descomente e ajuste ao ligar. Guia oficial: `node_modules/next/dist/docs/
+ * A CSP está ligada na versão sem nonce. Guia oficial: `node_modules/next/dist/docs/
  * 01-app/02-guides/content-security-policy.md`.
  */
+const isDev = process.env.NODE_ENV === 'development'
+
 const securityHeaders = [
   // Só HTTPS, incluindo subdomínios, por 2 anos. Só tem efeito sob HTTPS —
   // em dev (http://localhost) o browser ignora, então é seguro deixar ativo.
@@ -26,12 +25,11 @@ const securityHeaders = [
     key: 'X-Content-Type-Options',
     value: 'nosniff',
   },
-  // Anti-clickjacking. Sucedido por `frame-ancestors` na CSP — mantido aqui
-  // como fallback para browsers antigos. Troque para DENY se a app nunca é
-  // embutida em iframe.
+  // Anti-clickjacking. Fallback do `frame-ancestors 'none'` da CSP para browsers
+  // antigos. DENY porque o LMS nunca é embutido em iframe.
   {
     key: 'X-Frame-Options',
-    value: 'SAMEORIGIN',
+    value: 'DENY',
   },
   // Quanto do Referer vaza ao navegar para outra origem.
   {
@@ -44,25 +42,30 @@ const securityHeaders = [
     value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
   },
 
-  // --- Content-Security-Policy (MOLDE — descomente e ajuste ao ligar) ---
-  // A CSP abaixo é um ponto de partida restritivo. `'unsafe-inline'`/`'unsafe-eval'`
-  // costumam ser necessários para o runtime do Next em dev; o ideal em prod é
-  // trocar por nonce/hash por request (feito no proxy, não aqui). Veja o
-  // guia de CSP citado no topo antes de habilitar.
-  // {
-  //   key: "Content-Security-Policy",
-  //   value: [
-  //     "default-src 'self'",
-  //     "script-src 'self'",
-  //     "style-src 'self'",
-  //     "img-src 'self' data:",
-  //     "font-src 'self'",
-  //     "connect-src 'self'",
-  //     "frame-ancestors 'self'",
-  //     "base-uri 'self'",
-  //     "form-action 'self'",
-  //   ].join("; "),
-  // },
+  // CSP sem nonce (guia "Without Nonces" do Next 16): mantém as páginas estáticas.
+  // 'unsafe-inline' em script é o custo de não usar nonce; trocar por nonce no proxy
+  // quando a app tiver conteúdo enviado por usuário. Ver ADR-0001.
+  {
+    key: 'Content-Security-Policy',
+    value: [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' blob: data:",
+      "font-src 'self'",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      ...(isDev ? [] : ['upgrade-insecure-requests']),
+    ].join('; '),
+  },
+  // Plataforma interna: fora de buscador mesmo se o robots.txt for ignorado.
+  {
+    key: 'X-Robots-Tag',
+    value: 'noindex, nofollow',
+  },
 ]
 
 const nextConfig: NextConfig = {
