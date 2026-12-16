@@ -2,7 +2,11 @@ import type { Metadata } from 'next'
 
 import { avaliarAcao } from '@/app/admin/acoes'
 import { exigirPapel } from '@/server/auth/auth.controller'
-import { listarPendentes } from '@/server/progresso/progresso.controller'
+import {
+  type AvaliacaoRecenteDTO,
+  listarAvaliacoesRecentes,
+  listarPendentes,
+} from '@/server/progresso/progresso.controller'
 import { CampoDeFormulario } from '@/shared/components/atoms/CampoDeFormulario'
 import { LinkExterno } from '@/shared/components/atoms/LinkExterno'
 import { FormularioComEstado } from '@/shared/components/molecules/FormularioComEstado'
@@ -11,9 +15,35 @@ export const metadata: Metadata = { title: 'Avaliações · Admin · FH Trilhas'
 
 const DATA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Recife' })
 
+function AvaliadasRecentemente({ recentes }: { recentes: AvaliacaoRecenteDTO[] }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-xl font-bold">Avaliadas recentemente</h2>
+      {recentes.length === 0 && (
+        <p className="text-slate-600">Nenhuma avaliação registrada ainda.</p>
+      )}
+      <ul className="flex flex-col divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+        {recentes.map((registro) => (
+          <li key={registro.id} className="p-4 text-sm">
+            <strong>{registro.pessoa}</strong> · {registro.item} ·{' '}
+            {registro.decisao === 'aprovada' ? 'aprovado' : 'recusado'} por {registro.avaliador} em{' '}
+            {DATA.format(registro.em)}
+            {registro.comentario && (
+              <span className="block text-slate-600">{registro.comentario}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default async function AvaliacoesPage() {
   const ator = await exigirPapel(['admin', 'gestor'])
-  const pendentes = await listarPendentes(ator)
+  const [pendentes, recentes] = await Promise.all([
+    listarPendentes(ator),
+    listarAvaliacoesRecentes(ator),
+  ])
 
   return (
     <div className="flex flex-col gap-6">
@@ -50,6 +80,7 @@ export default async function AvaliacoesPage() {
           </li>
         ))}
       </ul>
+      <AvaliadasRecentemente recentes={recentes} />
     </div>
   )
 }

@@ -8,7 +8,11 @@ import PessoasPage from '@/app/admin/pessoas/page'
 import { exigirPapel } from '@/server/auth/auth.controller'
 import { NotFoundError } from '@/server/http/errors'
 import { listarTrilhas, matriculasDaPessoa } from '@/server/matriculas/matriculas.controller'
-import { listarPendentes, progressoDoNivelAtual } from '@/server/progresso/progresso.controller'
+import {
+  listarAvaliacoesRecentes,
+  listarPendentes,
+  progressoDoNivelAtual,
+} from '@/server/progresso/progresso.controller'
 import {
   buscarPessoa,
   listarPessoas,
@@ -68,6 +72,17 @@ beforeEach(() => {
     { ...PESSOA, id: 'p2', nome: 'Caio', situacao: 'inativo', area: null },
   ])
   vi.mocked(listarPendentes).mockResolvedValue([PENDENCIA])
+  vi.mocked(listarAvaliacoesRecentes).mockResolvedValue([
+    {
+      id: 'a1',
+      decisao: 'recusada',
+      comentario: 'Faltou teste',
+      avaliador: 'Gil',
+      pessoa: 'Caio',
+      item: 'SQL',
+      em: new Date('2026-12-16T12:00:00Z'),
+    },
+  ])
   vi.mocked(opcoesDeCadastro).mockResolvedValue(OPCOES)
   vi.mocked(buscarPessoa).mockResolvedValue(PESSOA)
   vi.mocked(listarTrilhas).mockResolvedValue([{ id: 't1', nome: 'Back-end', tipo: 'carreira' }])
@@ -183,13 +198,17 @@ describe('Avaliações', () => {
       'https://repo',
     )
     expect(screen.getByRole('radio', { name: 'Aprovar' })).toBeChecked()
+    expect(screen.getByText(/recusado por Gil/)).toBeInTheDocument()
+    expect(screen.getByText('Faltou teste')).toBeInTheDocument()
   })
 
   it('deve dizer quando não há nada para avaliar', async () => {
     vi.mocked(listarPendentes).mockResolvedValue([])
+    vi.mocked(listarAvaliacoesRecentes).mockResolvedValue([])
 
     render(await AvaliacoesPage())
 
     expect(screen.getByText('Nada esperando avaliação.')).toBeInTheDocument()
+    expect(screen.getByText('Nenhuma avaliação registrada ainda.')).toBeInTheDocument()
   })
 })

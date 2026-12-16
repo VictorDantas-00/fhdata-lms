@@ -10,12 +10,32 @@ const progresso: ProgressoDoNivel = {
   matriculaId: 'm1',
   nivel: 'Júnior',
   etapas: [
-    { tipo: 'exercicio', situacao: 'aprovada', link: 'https://repo', comentario: null },
+    {
+      tipo: 'exercicio',
+      situacao: 'aprovada',
+      link: 'https://repo',
+      comentario: null,
+      historico: [
+        {
+          decisao: 'recusada',
+          comentario: 'Faltou teste',
+          avaliador: 'Gil',
+          em: new Date('2026-12-15T12:00:00Z'),
+        },
+        {
+          decisao: 'aprovada',
+          comentario: null,
+          avaliador: 'Gil',
+          em: new Date('2026-12-16T12:00:00Z'),
+        },
+      ],
+    },
     {
       tipo: 'verificacao',
       situacao: 'recusada',
       link: null,
       comentario: 'Faltou explicar o índice',
+      historico: [],
     },
   ],
   certificados: [
@@ -27,6 +47,7 @@ const progresso: ProgressoDoNivel = {
       situacao: 'pendente',
       link: null,
       comentario: null,
+      historico: [],
     },
   ],
 }
@@ -41,6 +62,14 @@ describe('PainelDoNivel', () => {
     expect(screen.getByText('Aprovado')).toBeInTheDocument()
     expect(screen.getByText('Motivo: Faltou explicar o índice')).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('deve mostrar o histórico de avaliações do item, com o motivo da recusa', () => {
+    render(<PainelDoNivel progresso={progresso} />)
+
+    expect(screen.getByText('Histórico de avaliações (2)')).toBeInTheDocument()
+    expect(screen.getByText(/Recusado por Gil em 15\/12\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Faltou teste/)).toBeInTheDocument()
   })
 
   it('deve oferecer envio só para o que não foi aprovado', () => {
