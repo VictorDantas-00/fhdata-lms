@@ -15,13 +15,10 @@
 - **Recusa exige comentário** explicando o motivo.
 - Depois de recusado, o item pode ser reenviado quantas vezes for preciso; enquanto está em
   avaliação, o link pode ser trocado. Item aprovado não é reenviado.
-- **Toda avaliação fica no histórico** (decisão, comentário, quem avaliou, quando e o link que
-  foi avaliado), mesmo depois de um reenvio.
 
 ## Racional
 
-Status único (e não vários booleanos) evita estados impossíveis. O histórico preserva o
-contexto da recusa para o gestor e para a pessoa depois do reenvio.
+Status único (e não vários booleanos) evita estados impossíveis.
 
 ## Casos de borda
 
@@ -35,4 +32,7 @@ contexto da recusa para o gestor e para a pessoa depois do reenvio.
 
 ## Decisões em aberto
 
-Nenhuma.
+- **Histórico de avaliações** (decidido, ainda não implementado): guardar cada decisão (quem,
+  quando, por quê e o link avaliado) numa tabela `avaliacoes`. Até lá, um reenvio apaga o
+  comentário da recusa anterior. Modelo proposto: uma tabela com `etapa_id`/`envio_id` e CHECK de
+  exatamente uma origem.

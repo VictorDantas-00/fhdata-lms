@@ -14,14 +14,14 @@
 <!-- kit:camadas -->
 - [x] teste — services, controllers, schemas, ações, páginas e componentes (gate por arquivo ok)
 - [x] doc — regras em docs/negocio/, ADR-0042, esta spec
-- [ ] prisma — histórico de avaliações (P15), aguardando aprovação do modelo
+- [x] prisma — não se aplica nesta entrega: o histórico de avaliações (P15) ficou para a próxima
 - [x] service — auth, usuarios, matriculas, progresso
 - [x] controller — auth, usuarios, matriculas, progresso
 - [x] route — não se aplica: Server Actions em src/app/**/acoes.ts, sem route handler
 - [x] ui — login, troca de senha, minha trilha, painel, pessoas, pessoa, avaliações
 <!-- /kit:camadas -->
 
-**Próximo passo:** aprovar o modelo do histórico de avaliações; depois testes das páginas e componentes, gate e PR.
+**Próximo passo:** PR para a main, criar o admin pelo workflow do banco e validar o login em produção.
 
 ## Problema / motivação
 
@@ -51,7 +51,7 @@ O LMS tinha o catálogo e o banco, mas ninguém entrava: não havia login, o `/a
 
 ## Impacto técnico
 
-- **Banco:** histórico de avaliações (a aprovar). Ver [`db/modelo-de-dados.md`](../../db/modelo-de-dados.md).
+- **Banco:** nenhuma mudança; o histórico de avaliações ficou para a próxima feature. Ver [`db/modelo-de-dados.md`](../../db/modelo-de-dados.md).
 - **API:** sem route handler novo; Server Actions em `src/app/(auth)/acoes.ts`,
   `src/app/(app)/minha-trilha/acoes.ts` e `src/app/admin/acoes.ts`, sempre conferindo sessão e papel.
 - **UI:** `/login`, `/trocar-senha`, `/forgot-password`, `/minha-trilha`, `/admin`, `/admin/pessoas`,
@@ -79,3 +79,4 @@ O LMS tinha o catálogo e o banco, mas ninguém entrava: não havia login, o `/a
 ## Dívida / não exercitado
 
 - Testes de ponta a ponta contra o banco real só no preview da Vercel.
+- Histórico de avaliações (P15) decidido e não implementado: um reenvio apaga o comentário da recusa anterior.
