@@ -17,6 +17,8 @@ sem banco em uso, e foi pedido publicado na Vercel com banco no Supabase.
 - O build roda `prisma generate && next build` (`vercel.json`). Migration não roda no build.
 - O Prisma gera também o motor `rhel-openssl-3.0.x`, runtime das funções da Vercel.
 - O OpenTelemetry fica desligado na Vercel (`OTEL_SDK_DISABLED=true`).
+- O workflow `deploy.yml` (Docker Hub + VPS) deixa de rodar a cada push na `main` e passa
+  a ser só manual (`workflow_dispatch`).
 - Passo a passo em [`docs/ops/deploy-vercel-supabase.md`](../ops/deploy-vercel-supabase.md).
 
 ## Consequências
