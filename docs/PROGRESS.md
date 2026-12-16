@@ -19,23 +19,29 @@
 - Catálogo do Roadmap Tech (5 áreas, 12 trilhas, básico) no domínio `catalogo`, como dado estático.
 - Telas: `/` (áreas), `/trilhas/[trilha]` e `/trilhas/basico` — spec em `docs/features/ui/0001`.
 - Segurança: CSP ligada, `/admin` fechado, fora de buscador, Next 16.5.2 — ADR-0040.
+- Deploy na Vercel (time Nero, Hobby) + Supabase (org FH, Free, sa-east-1) — ADR-0041 e `docs/ops/deploy-vercel-supabase.md`.
+- Banco: 15 tabelas (catálogo, usuários, matrículas, progresso, histórico de avaliações) — `docs/db/modelo-de-dados.md`; migrations aplicadas pelo workflow *Banco - migrations e seed*.
+- Login por e-mail e senha com sessão no banco (ADR-0042); Minha trilha; área de admin/gestão (pessoas, matrículas, promoção, avaliações com histórico) — specs `ui/0002` e `dados/0001`, `dados/0002`.
+- Primeiro admin criado: `victor.dantas@fhdataanalysis.com` (senha temporária no secret `SEED_ADMIN_SENHA`).
 
 ## Próximo
 
 <!-- Fila ORDENADA de tarefas. Uma tarefa por sessão, não um backlog genérico — a sessão -->
 <!-- que ler este arquivo deve atacar apenas o primeiro item da fila. -->
 
-1. Modelar o banco (skill `modelar-schema-prisma`): pessoas, catálogo, matrículas e progresso.
-2. Autenticação e papéis (colaborador, gestor, admin) — substitui o bloqueio do `/admin` no proxy.
-3. Matrícula e marcação de progresso por nível.
+1. Relatórios do gestor (domínio `relatorios`): consumo por área, por pessoa e por nível.
+2. Recuperação de senha por e-mail (hoje o admin redefine).
+3. Acompanhar dias e semanas do Básico no sistema.
 
 ## Pendências e bloqueios
 
 <!-- O que está travado, esperando decisão externa, ou foi adiado de propósito. -->
 
-- `npx prisma generate` não roda no ambiente de nuvem do Claude (binaries.prisma.sh bloqueado):
-  os 12 testes de `src/server/http/__tests__/errors.test.ts` só passam com o client gerado.
-- Repositório na conta pessoal (VictorDantas-00) até o acesso do app do Claude à organização.
+- O ambiente de nuvem do Claude não baixa os motores do Prisma (`binaries.prisma.sh` bloqueado): `prisma generate`
+  local funciona com motores falsos só para os tipos, e o SQL de migration sai do schema engine em WebAssembly
+  (ver `docs/divida.md`). Migration e seed rodam pelo GitHub Actions.
+- O `next build` local falha nesse ambiente por não alcançar o Google Fonts; o build de verdade é o da Vercel.
+- Plano Hobby da Vercel não permite uso comercial — rever se a plataforma crescer.
 
 ## Decisões recentes
 
