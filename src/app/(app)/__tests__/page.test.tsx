@@ -1,26 +1,34 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import Home from '@/app/(app)/page'
+import PaginaInicial from '@/app/(app)/page'
 
-describe('Página inicial (boas-vindas)', () => {
-  it('renderiza o título principal', () => {
-    render(<Home />)
-    expect(
-      screen.getByRole('heading', { level: 1, name: /bem-vindo ao boilerplate/i }),
-    ).toBeInTheDocument()
+describe('Página inicial (áreas e trilhas)', () => {
+  it('renderiza o título e o atalho para o básico', async () => {
+    render(await PaginaInicial())
+    expect(screen.getByRole('heading', { level: 1, name: /áreas e trilhas/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /comece aqui/i })).toHaveAttribute(
+      'href',
+      '/trilhas/basico',
+    )
   })
 
-  it('lista as camadas da arquitetura', () => {
-    render(<Home />)
-    expect(screen.getByText('server/')).toBeInTheDocument()
-    expect(screen.getByText('app/api/')).toBeInTheDocument()
-    expect(screen.getByText('shared/components/')).toBeInTheDocument()
+  it('mostra as cinco áreas', async () => {
+    render(await PaginaInicial())
+    const titulos = screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent)
+    expect(titulos).toEqual(['Dev', 'DevOps e QA', 'Dados', 'Design', 'Gestão'])
   })
 
-  it('mostra os comandos do SonarQube', () => {
-    render(<Home />)
-    expect(screen.getByText('yarn sonar')).toBeInTheDocument()
-    expect(screen.getByText('yarn sonar:scan')).toBeInTheDocument()
+  it('cada trilha da área leva à sua página', async () => {
+    render(await PaginaInicial())
+    const dados = screen.getByRole('region', { name: 'Dados' })
+    const links = within(dados).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/trilhas/base',
+      '/trilhas/eng',
+      '/trilhas/bi',
+      '/trilhas/ciencia',
+      '/trilhas/ia',
+    ])
   })
 })

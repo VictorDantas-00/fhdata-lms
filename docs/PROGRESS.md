@@ -16,20 +16,26 @@
 
 <!-- O que já foi entregue nesta feature/branch, em ordem cronológica. Uma linha por item. -->
 
-- ...
+- Catálogo do Roadmap Tech (5 áreas, 12 trilhas, básico) no domínio `catalogo`, como dado estático.
+- Telas: `/` (áreas), `/trilhas/[trilha]` e `/trilhas/basico` — spec em `docs/features/ui/0001`.
+- Segurança: CSP ligada, `/admin` fechado, fora de buscador, Next 16.5.2 — ADR-0040.
 
 ## Próximo
 
 <!-- Fila ORDENADA de tarefas. Uma tarefa por sessão, não um backlog genérico — a sessão -->
 <!-- que ler este arquivo deve atacar apenas o primeiro item da fila. -->
 
-1. ...
+1. Modelar o banco (skill `modelar-schema-prisma`): pessoas, catálogo, matrículas e progresso.
+2. Autenticação e papéis (colaborador, gestor, admin) — substitui o bloqueio do `/admin` no proxy.
+3. Matrícula e marcação de progresso por nível.
 
 ## Pendências e bloqueios
 
 <!-- O que está travado, esperando decisão externa, ou foi adiado de propósito. -->
 
-- ...
+- `npx prisma generate` não roda no ambiente de nuvem do Claude (binaries.prisma.sh bloqueado):
+  os 12 testes de `src/server/http/__tests__/errors.test.ts` só passam com o client gerado.
+- Repositório na conta pessoal (VictorDantas-00) até o acesso do app do Claude à organização.
 
 ## Decisões recentes
 
