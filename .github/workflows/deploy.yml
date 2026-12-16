@@ -1,8 +1,9 @@
 name: Deploy Next.js to Production
 
+# Produção roda na Vercel (ADR-0041): o deploy para a VPS da FH fica só manual, para
+# quando a plataforma voltar à infra própria. Precisa dos secrets do Docker Hub e da VPS.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 env:
   DEPLOY_PATH: "/path/to/deploy/fhdata-lms"
