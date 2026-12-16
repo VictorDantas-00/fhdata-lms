@@ -1,0 +1,52 @@
+# Estágio "deps": instalação completa (precisa de devDependencies pra
+# resolver o build corretamente) só pra gerar o Prisma Client contra o
+# schema modular. `prisma.config.ts` é obrigatório aqui — sem ele, o
+# `prisma generate` procura em `prisma/schema.prisma` (arquivo único) e não
+# acha nada, porque este boilerplate usa schema modular (`prisma/schema/`).
+FROM node:22-alpine AS deps
+
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+
+COPY package.json yarn.lock prisma.config.ts ./
+COPY prisma ./prisma
+
+RUN yarn install --frozen-lockfile
+
+RUN npx prisma generate
+
+# Estágio final: só o que esta imagem roda de verdade em runtime. Quem usa
+# esta imagem (um Job de migration/seed) executa algo como
+# `npx prisma migrate deploy && npx prisma db seed` — e o seed deste
+# boilerplate é `tsx prisma/seed/index.ts` (ver prisma.config.ts). Ou seja,
+# `prisma` (CLI) e `tsx` **são necessários em runtime**, não só no build —
+# por isso NUNCA `--production` aqui (removeria os dois e quebraria o Job),
+# e por isso não basta copiar node_modules do estágio `deps`, que carrega a
+# árvore inteira do app (Next.js, React, OpenTelemetry, ferramentas de dev)
+# sem nada disso ser usado por uma migration. Instalação dedicada e mínima,
+# travada nas mesmas versões do projeto:
+FROM node:22-alpine AS runner
+
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+
+# package.json isolado — de propósito, NÃO é o do app. `yarn add`/`yarn
+# install` sempre reconciliam o `package.json` inteiro do diretório atual;
+# copiar o `package.json` real aqui traria Next.js/React/OpenTelemetry/
+# ferramentas de dev de volta (foi tentado, deu 1.87GB — quase igual ao
+# problema original). Config de schema/seed deste boilerplate já mora
+# inteira em `prisma.config.ts`, nada depende de campo do `package.json`.
+RUN printf '{"private":true,"dependencies":{"@prisma/client":"6.19.2","prisma":"6.19.2","tsx":"4.23.1"}}' > package.json
+
+RUN yarn install --no-lockfile && yarn cache clean
+
+COPY prisma.config.ts ./
+COPY prisma ./prisma
+
+# O client gerado (schema-specific) só sai do `prisma generate` — não é um
+# pacote publicado, então vem do estágio `deps`, não da instalação acima.
+COPY --from=deps /app/node_modules/.prisma ./node_modules/.prisma
+
+CMD ["sh"]

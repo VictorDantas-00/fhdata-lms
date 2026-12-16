@@ -1,0 +1,32 @@
+.next
+coverage
+node_modules
+yarn.lock
+
+# Markdown e YAML têm convenção própria (docs-as-code, CI) — fora do escopo do
+# Prettier, que aqui cobre só código (TS/JS/JSON/CSS). Ver ADR-0002.
+*.md
+*.yml
+*.yaml
+
+# repositório git aninhado, com formatação própria
+fh-kit-estado/
+
+# Arquivos do kit (@fhdata/kit e @fhdata/kit-next): são de lá, não daqui.
+#
+# Formatá-los parece inofensivo e cria um laço: o Prettier deste projeto os reescreve,
+# eles passam a divergir da origem, o `kit:sync` os aponta como mudados para sempre,
+# sincronizar devolve a formatação do kit e o format:check reprova — e o lint-staged
+# reformata no commit seguinte. Medido: 15 arquivos presos nesse ciclo.
+#
+# Eles são formatados no repositório do kit, que é onde se pode mudá-los.
+.claude/hooks/
+.claude/agents/
+.claude/commands/
+.claude/skills/
+.claude/settings.kit.json
+.claude/VERSION
+.claude/kit/
+scripts/kit.mjs
+eslint.kit.mjs
+docs/features/TEMPLATE.md

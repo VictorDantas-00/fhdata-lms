@@ -1,0 +1,42 @@
+{
+  "$comentario": "Configuração do kit neste projeto (ADR-0028). Fonte única dos números de cobertura: o vitest.config.ts e o scripts/cobertura-arquivos-novos.mjs leem daqui, nenhum dos dois crava valor em código.",
+  "$comentarioTemplate": "O contrato entre este template e o motor genérico de criação de projeto (packages/kit/scripts/criar-projeto.mjs). O motor não sabe o que é Next nem o que é yarn — a regra 2 do ADR-0025 proíbe isso no @fhdata/kit. Tudo que é da stack está declarado AQUI, pelo próprio template: um template Python troca `yarn install` por `uv sync` no mesmo campo e nada muda no motor.",
+  "template": {
+    "nome": "template-base",
+    "$comentarioRenomearEm": "Só os arquivos onde o nome É o do projeto derivado: pacote, README, compose de dev e prod, workflow de deploy, doc de ops, .env.example e o metadado da página — 32 ocorrências. As demais ocorrências de `template-base` vivem em docs/ e docs/adr/ e falam SOBRE este template: renomeá-las tornaria a documentação e os registros de decisão mentirosos. Antes havia dois placeholders, e o segundo (`project-name`) não era renomeado por ninguém — projetos novos nasciam com containers `project-name-db-dev`.",
+    "renomearEm": [
+      "package.json",
+      "README.md",
+      "docker-compose.yml",
+      "docker-compose.dev.yml",
+      ".github/workflows/deploy.yml",
+      "docs/ops/README.md",
+      ".env.example",
+      "src/app/layout.tsx"
+    ],
+    "kitStack": "kit-next",
+    "$comentarioDepois": "Rodados em ordem depois de instalar o kit. O `prisma generate` não é opcional: sem ele o node_modules/.prisma/client fica sendo o esqueleto que vem na instalação do pacote, sem os tipos de erro do Prisma, e o projeto novo nasce reprovando o próprio gate — typecheck e 12 testes. Não dá para delegar ao container: o estágio `development` do Dockerfile só faz `yarn install`, e o `prisma generate` mora no estágio `builder`, que é de produção.",
+    "depois": ["yarn install", "npx prisma generate"]
+  },
+  "cobertura": {
+    "$comentario": "tetoGlobal é termômetro: o ratchet do ADR-0006 sobe sozinho e PARA aqui, porque acima disso a estatística global mede o tamanho do esqueleto, não a qualidade. pisoPorArquivoTocado é o gate: cobra só o que o PR criou ou alterou.",
+    "tetoGlobal": {
+      "statements": 80,
+      "branches": 70,
+      "functions": 80,
+      "lines": 80
+    },
+    "pisoPorArquivoTocado": {
+      "statements": 80,
+      "branches": 70
+    },
+    "$comentarioExcluir": "Arquivos fora do escopo de cobertura. Fonte única: o vitest.config.ts usa como coverage.exclude e o gate por arquivo tocado usa para não cobrar o que ninguém mede. Separar os dois era o defeito: o gate reprovava layout.tsx por 'falta teste' quando a cobertura o exclui de propósito.",
+    "excluir": [
+      "src/**/*.d.ts",
+      "src/**/__tests__/**",
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "src/app/**/layout.tsx",
+      "src/middleware.ts"
+    ]
+  }
+}

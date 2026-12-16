@@ -1,0 +1,59 @@
+{
+  "$comentario": "Mapa de camadas da stack Next deste kit (ADR-0030). Arquivo do kit: o `sync` sobrescreve. Quem divergiu do template declara a lista inteira em `camadas` no .fhkit.json, que substitui esta.",
+  "$ordem": "A ordem É a decisão: o primeiro padrão que casar vence. teste e doc vêm antes porque um `src/app/api/**/route.test.ts` casa os dois, e é teste.",
+  "camadas": [
+    {
+      "nome": "teste",
+      "padroes": [
+        "(^|/)__tests__/",
+        "\\.(test|spec)\\.[jt]sx?$"
+      ],
+      "descricao": "cobertura das camadas tocadas"
+    },
+    {
+      "nome": "doc",
+      "padroes": [
+        "^docs/",
+        "^(CLAUDE|AGENTS|README|ROADMAP|CHANGELOG|PROGRESS|CONTRIBUTING)\\.md$"
+      ],
+      "descricao": "negócio / ADR / db / ops atualizados"
+    },
+    {
+      "nome": "prisma",
+      "padroes": [
+        "^prisma/"
+      ],
+      "descricao": "schema / migration"
+    },
+    {
+      "nome": "service",
+      "padroes": [
+        "^src/server/[^/]+/.*\\.service\\.ts$"
+      ],
+      "regraDeNegocio": true,
+      "descricao": "regra de negócio"
+    },
+    {
+      "nome": "controller",
+      "padroes": [
+        "^src/server/[^/]+/.*\\.controller\\.ts$"
+      ],
+      "descricao": "orquestração"
+    },
+    {
+      "nome": "route",
+      "padroes": [
+        "^src/app/api/"
+      ],
+      "descricao": "fronteira HTTP"
+    },
+    {
+      "nome": "ui",
+      "padroes": [
+        "^src/shared/components/",
+        "^src/app/.*\\.tsx$"
+      ],
+      "descricao": "componentes e página"
+    }
+  ]
+}
