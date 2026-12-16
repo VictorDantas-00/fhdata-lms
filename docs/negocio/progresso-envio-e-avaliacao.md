@@ -15,10 +15,14 @@
 - **Recusa exige comentário** explicando o motivo.
 - Depois de recusado, o item pode ser reenviado quantas vezes for preciso; enquanto está em
   avaliação, o link pode ser trocado. Item aprovado não é reenviado.
+- **Toda avaliação fica no histórico** (decisão, comentário, quem avaliou, quando e o link que
+  foi avaliado), mesmo depois de um reenvio. A pessoa vê o histórico de cada item, e o gestor ou
+  admin vê as avaliações recentes do que acompanha.
 
 ## Racional
 
-Status único (e não vários booleanos) evita estados impossíveis.
+Status único (e não vários booleanos) evita estados impossíveis. O histórico preserva o
+contexto da recusa para o gestor e para a pessoa depois do reenvio.
 
 ## Casos de borda
 
@@ -28,11 +32,9 @@ Status único (e não vários booleanos) evita estados impossíveis.
 
 ## Onde é aplicada
 
-[`src/server/progresso/progresso.service.ts`](../../src/server/progresso/progresso.service.ts).
+[`src/server/progresso/progresso.service.ts`](../../src/server/progresso/progresso.service.ts) (envio) e
+[`src/server/progresso/avaliacoes.service.ts`](../../src/server/progresso/avaliacoes.service.ts) (avaliação e histórico).
 
 ## Decisões em aberto
 
-- **Histórico de avaliações** (decidido, ainda não implementado): guardar cada decisão (quem,
-  quando, por quê e o link avaliado) numa tabela `avaliacoes`. Até lá, um reenvio apaga o
-  comentário da recusa anterior. Modelo proposto: uma tabela com `etapa_id`/`envio_id` e CHECK de
-  exatamente uma origem.
+Nenhuma.

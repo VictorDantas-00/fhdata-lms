@@ -21,8 +21,6 @@ vi.mock('@/server/db/prisma', () => ({
 const prismaMock = vi.mocked(prisma, true)
 const MATRICULA = 'a0000000-0000-4000-8000-000000000001'
 const CERTIFICADO = 'c0000000-0000-4000-8000-000000000001'
-const ADMIN = { id: 'admin-1', papel: 'admin' as const }
-const GESTOR = { id: 'gestor-1', papel: 'gestor' as const }
 
 const trilhaNivel = {
   id: 'tn1',
@@ -53,6 +51,14 @@ describe('progressoDoNivelAtual', () => {
         situacao: 'recusada',
         evidenciaUrl: 'https://x',
         comentario: 'Faltou teste',
+        avaliacoes: [
+          {
+            decisao: 'recusada',
+            comentario: 'Faltou teste',
+            createdAt: new Date('2026-12-16T12:00:00Z'),
+            avaliador: { nome: 'Gil' },
+          },
+        ],
       },
     ] as never)
     prismaMock.envioCertificado.findMany.mockResolvedValue([] as never)
@@ -61,12 +67,27 @@ describe('progressoDoNivelAtual', () => {
 
     expect(progresso.nivel).toBe('Júnior')
     expect(progresso.etapas).toEqual([
-      { tipo: 'exercicio', situacao: 'recusada', link: 'https://x', comentario: 'Faltou teste' },
-      { tipo: 'verificacao', situacao: 'pendente', link: null, comentario: null },
+      {
+        tipo: 'exercicio',
+        situacao: 'recusada',
+        link: 'https://x',
+        comentario: 'Faltou teste',
+        historico: [
+          {
+            decisao: 'recusada',
+            comentario: 'Faltou teste',
+            avaliador: 'Gil',
+            em: new Date('2026-12-16T12:00:00Z'),
+          },
+        ],
+      },
+      { tipo: 'verificacao', situacao: 'pendente', link: null, comentario: null, historico: [] },
     ])
     expect(progresso.certificados[0]).toMatchObject({ nome: 'SQL', situacao: 'pendente' })
   })
+})
 
+describe('progressoDoNivelAtual — recusas', () => {
   it('deve recusar matrícula sem nível (Básico)', async () => {
     prismaMock.matricula.findFirst.mockResolvedValue({
       situacao: 'ativa',
@@ -161,84 +182,5 @@ describe('enviarCertificado', () => {
     } as never)
 
     await expect(service.enviarCertificado('u1', entrada)).rejects.toThrow(ValidationError)
-  })
-})
-
-describe('avaliar', () => {
-  it('deve avaliar só item enviado, de quem o ator acompanha, e nunca o próprio', async () => {
-    prismaMock.etapaNivel.updateMany.mockResolvedValue({ count: 1 })
-
-    await service.avaliar(GESTOR, {
-      alvo: 'etapa',
-      id: 'e1',
-      decisao: 'aprovada',
-      comentario: null,
-    })
-
-    expect(prismaMock.etapaNivel.updateMany).toHaveBeenCalledWith({
-      where: {
-        id: 'e1',
-        situacao: 'enviada',
-        matricula: { usuario: { gestorId: 'gestor-1', NOT: { id: 'gestor-1' } } },
-      },
-      data: expect.objectContaining({
-        situacao: 'aprovada',
-        avaliadorId: 'gestor-1',
-        avaliadaEm: expect.any(Date),
-      }),
-    })
-  })
-
-  it('deve avaliar envio de certificado', async () => {
-    prismaMock.envioCertificado.updateMany.mockResolvedValue({ count: 1 })
-
-    await service.avaliar(ADMIN, {
-      alvo: 'certificado',
-      id: 'c1',
-      decisao: 'recusada',
-      comentario: 'Link quebrado',
-    })
-
-    expect(prismaMock.envioCertificado.updateMany.mock.calls[0][0].data).toMatchObject({
-      situacao: 'recusada',
-      comentario: 'Link quebrado',
-      avaliadoEm: expect.any(Date),
-    })
-  })
-
-  it('deve lançar NotFoundError quando nada foi atualizado', async () => {
-    prismaMock.etapaNivel.updateMany.mockResolvedValue({ count: 0 })
-
-    await expect(
-      service.avaliar(ADMIN, { alvo: 'etapa', id: 'e1', decisao: 'aprovada', comentario: null }),
-    ).rejects.toThrow(NotFoundError)
-  })
-})
-
-describe('listarPendentes', () => {
-  it('deve juntar etapas e certificados com o contexto de quem enviou', async () => {
-    const contexto = {
-      matricula: { usuario: { nome: 'Bia' }, trilha: { nome: 'Back-end' } },
-      trilhaNivel: { nivel: { nome: 'Júnior' } },
-    }
-    prismaMock.etapaNivel.findMany.mockResolvedValue([
-      { id: 'e1', tipo: 'verificacao', evidenciaUrl: null, enviadaEm: new Date(), ...contexto },
-    ] as never)
-    prismaMock.envioCertificado.findMany.mockResolvedValue([
-      {
-        id: 'c1',
-        url: 'https://c',
-        enviadoEm: new Date(),
-        requisito: { certificado: { nome: 'SQL' } },
-        ...contexto,
-      },
-    ] as never)
-
-    const pendentes = await service.listarPendentes(ADMIN)
-
-    expect(pendentes.map(({ alvo, item, pessoa }) => ({ alvo, item, pessoa }))).toEqual([
-      { alvo: 'etapa', item: 'Verificação', pessoa: 'Bia' },
-      { alvo: 'certificado', item: 'SQL', pessoa: 'Bia' },
-    ])
   })
 })

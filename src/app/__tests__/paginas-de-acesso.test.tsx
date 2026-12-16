@@ -93,7 +93,9 @@ describe('Minha trilha', () => {
     vi.mocked(progressoDoNivelAtual).mockResolvedValue({
       matriculaId: 'm1',
       nivel: 'Júnior',
-      etapas: [{ tipo: 'exercicio', situacao: 'pendente', link: null, comentario: null }],
+      etapas: [
+        { tipo: 'exercicio', situacao: 'pendente', link: null, comentario: null, historico: [] },
+      ],
       certificados: [],
     })
 
