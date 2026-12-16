@@ -5,6 +5,7 @@ import * as service from '@/server/progresso/progresso.service'
 
 vi.mock('@/server/db/prisma', () => ({ prisma: {} }))
 vi.mock('@/server/progresso/progresso.service')
+vi.mock('@/server/progresso/avaliacoes.service')
 
 const ADMIN = { id: 'admin-1', papel: 'admin' as const }
 const UUID = 'a0000000-0000-4000-8000-000000000001'
@@ -89,6 +90,7 @@ describe('progresso.controller — avaliação', () => {
       formulario({ alvo: 'etapa', id: UUID, decisao: 'recusada', comentario: 'Faltou teste' }),
     )
     await progresso.listarPendentes(ADMIN)
+    await progresso.listarAvaliacoesRecentes(ADMIN)
     await progresso.progressoDoNivelAtual('m1')
 
     expect(estado).toEqual({ sucesso: 'Recusado.' })

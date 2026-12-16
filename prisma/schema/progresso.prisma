@@ -40,6 +40,7 @@ model EtapaNivel {
 
   matricula   Matricula   @relation(fields: [matriculaId, trilhaId], references: [id, trilhaId], onDelete: Cascade)
   trilhaNivel TrilhaNivel @relation(fields: [trilhaNivelId, trilhaId], references: [id, trilhaId], onDelete: Restrict)
+  avaliacoes  Avaliacao[]
   avaliador   Usuario?    @relation("AvaliadorDaEtapa", fields: [avaliadorId], references: [id], onDelete: Restrict)
 
   @@unique([matriculaId, trilhaNivelId, tipo])
@@ -72,6 +73,7 @@ model EnvioCertificado {
   matricula   Matricula              @relation(fields: [matriculaId, trilhaId], references: [id, trilhaId], onDelete: Cascade)
   trilhaNivel TrilhaNivel            @relation(fields: [trilhaNivelId, trilhaId], references: [id, trilhaId], onDelete: Restrict)
   requisito   TrilhaNivelCertificado @relation(fields: [trilhaNivelId, certificadoId], references: [trilhaNivelId, certificadoId], onDelete: Restrict)
+  avaliacoes  Avaliacao[]
   avaliador   Usuario?               @relation("AvaliadorDoEnvio", fields: [avaliadorId], references: [id], onDelete: Restrict)
 
   @@unique([matriculaId, trilhaNivelId, certificadoId])
@@ -103,4 +105,38 @@ model Promocao {
   @@index([paraNivelId])
   @@index([aprovadoPorId])
   @@map("promocoes")
+}
+
+enum DecisaoAvaliacao {
+  aprovada
+  recusada
+
+  @@map("decisoes_avaliacao")
+}
+
+// Registro imutável de cada avaliação: um reenvio muda a situação da entrega, mas nunca
+// apaga a decisão anterior. Sem updatedAt por isso (exceção ao ADR-0011, ver
+// docs/db/modelo-de-dados.md).
+model Avaliacao {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Exatamente uma origem preenchida: etapa ou envio (CHECK avaliacoes_uma_origem).
+  etapaId      String?          @map("etapa_id") @db.Uuid
+  /// Exatamente uma origem preenchida: etapa ou envio (CHECK avaliacoes_uma_origem).
+  envioId      String?          @map("envio_id") @db.Uuid
+  decisao      DecisaoAvaliacao
+  /// Obrigatório na recusa (CHECK avaliacoes_recusa_com_comentario).
+  comentario   String?
+  /// Cópia do link no momento da avaliação; nulo quando a verificação foi ao vivo.
+  linkAvaliado String?          @map("link_avaliado")
+  avaliadorId  String           @map("avaliador_id") @db.Uuid
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  etapa     EtapaNivel?       @relation(fields: [etapaId], references: [id], onDelete: Cascade)
+  envio     EnvioCertificado? @relation(fields: [envioId], references: [id], onDelete: Cascade)
+  avaliador Usuario           @relation("AvaliadorDoRegistro", fields: [avaliadorId], references: [id], onDelete: Restrict)
+
+  @@index([etapaId])
+  @@index([envioId])
+  @@index([avaliadorId])
+  @@map("avaliacoes")
 }

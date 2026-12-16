@@ -42,13 +42,15 @@ sem abrir cada `*.prisma`.
 | `situacoes_matricula` | `ativa`, `concluida`, `cancelada` |
 | `tipos_etapa` | `exercicio`, `verificacao` |
 | `situacoes_entrega` | `pendente`, `enviada`, `aprovada`, `recusada` |
+| `decisoes_avaliacao` | `aprovada`, `recusada` |
 
 ## Constraints CHECK (adicionadas via SQL na migration)
 
 O Prisma Schema não declara `CHECK` — toda invariante que depende disso é adicionada à mão na
 migration (ver skill `modelar-schema-prisma`) e **listada aqui**, para ficar visível numa
-revisão sem precisar abrir o SQL gerado. Todas estão em
-`prisma/migrations/20261216210000_modelo_inicial_lms/`.
+revisão sem precisar abrir o SQL gerado. Estão em
+`prisma/migrations/20261216210000_modelo_inicial_lms/` e
+`prisma/migrations/20261216213500_historico_de_avaliacoes/`.
 
 ```sql
 -- usuarios: e-mail sempre em minúsculas
@@ -88,6 +90,11 @@ ALTER TABLE envios_certificado ADD CONSTRAINT envios_avaliacao_coerente
     ((avaliado_em IS NULL) = (avaliador_id IS NULL)));
 ALTER TABLE envios_certificado ADD CONSTRAINT envios_recusa_com_comentario
   CHECK (situacao <> 'recusada' OR length(btrim(coalesce(comentario, ''))) > 0);
+-- avaliacoes: exatamente uma origem (etapa ou envio); recusa com comentário
+ALTER TABLE avaliacoes ADD CONSTRAINT avaliacoes_uma_origem
+  CHECK (num_nonnulls(etapa_id, envio_id) = 1);
+ALTER TABLE avaliacoes ADD CONSTRAINT avaliacoes_recusa_com_comentario
+  CHECK (decisao <> 'recusada' OR length(btrim(coalesce(comentario, ''))) > 0);
 -- promocoes: promoção muda de nível
 ALTER TABLE promocoes ADD CONSTRAINT promocoes_niveis_distintos
   CHECK (de_nivel_id <> para_nivel_id);
@@ -102,6 +109,7 @@ ALTER TABLE promocoes ADD CONSTRAINT promocoes_niveis_distintos
   `usuarios.situacao = 'inativo'` e não é apagado; as FKs para `usuarios` são `Restrict`, então
   o banco recusa apagar quem tem histórico. Motivo: o histórico de formação é registro do time
   e alimenta os relatórios do gestor. Feito com status, sem coluna `deleted_at`.
+- **`avaliacoes` sem `updated_at`.** Cada linha é um registro que nunca muda depois de gravado.
 
 ## Domínios
 
@@ -298,6 +306,23 @@ as mesmas FKs compostas de `etapas_nivel`, mais `(trilha_nivel_id, certificado_i
 
 `Unique (matricula_id, trilha_nivel_id, certificado_id)` — um envio por certificado do nível.
 
+#### `avaliacoes`
+
+**Motivação:** histórico imutável de cada avaliação; um reenvio muda a situação da entrega mas
+não apaga a decisão anterior. **Dependências:** `etapa_id` -> `etapas_nivel` e `envio_id` ->
+`envios_certificado` (`Cascade`: o histórico não sobrevive sem o item; exatamente uma das duas
+preenchida, CHECK), `avaliador_id` -> `usuarios` (`Restrict`).
+
+| Coluna | Tipo | Objetivo |
+|---|---|---|
+| `id` | uuid (PK) | Identificador da linha. |
+| `etapa_id` / `envio_id` | uuid, nullable | Origem: exatamente uma preenchida (CHECK). |
+| `decisao` | `decisoes_avaliacao` | Aprovada ou recusada. |
+| `comentario` | text, nullable | Obrigatório na recusa (CHECK). |
+| `link_avaliado` | text, nullable | Cópia do link avaliado; nulo na verificação ao vivo. |
+| `avaliador_id` | uuid | Quem avaliou. |
+| `created_at` | timestamptz | Quando (o registro não muda). |
+
 #### `promocoes`
 
 **Motivação:** histórico auditável das promoções de nível dentro de uma matrícula.
@@ -334,4 +359,7 @@ erDiagram
   Matricula ||--o{ EnvioCertificado : tem
   TrilhaNivelCertificado ||--o{ EnvioCertificado : de
   Matricula ||--o{ Promocao : registra
+  EtapaNivel ||--o{ Avaliacao : histórico
+  EnvioCertificado ||--o{ Avaliacao : histórico
+  Usuario ||--o{ Avaliacao : avaliou
 ```

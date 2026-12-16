@@ -6,10 +6,42 @@ import {
   FormularioComEstado,
 } from '@/shared/components/molecules/FormularioComEstado'
 
+interface RegistroDeAvaliacao {
+  decisao: 'aprovada' | 'recusada'
+  comentario: string | null
+  avaliador: string
+  em: Date
+}
+
 interface Entrega {
   situacao: Situacao
   link: string | null
   comentario: string | null
+  historico: RegistroDeAvaliacao[]
+}
+
+const DATA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Recife' })
+
+function HistoricoDaEntrega({ historico }: { historico: RegistroDeAvaliacao[] }) {
+  if (historico.length === 0) return null
+  return (
+    <details className="text-sm text-slate-700">
+      <summary className="cursor-pointer text-slate-600">
+        Histórico de avaliações ({historico.length})
+      </summary>
+      <ol className="mt-2 flex flex-col gap-1">
+        {historico.map((registro) => (
+          <li key={registro.em.toISOString()}>
+            {registro.decisao === 'aprovada' ? 'Aprovado' : 'Recusado'} por {registro.avaliador} em{' '}
+            {DATA.format(registro.em)}
+            {registro.comentario && (
+              <span className="text-slate-500"> — {registro.comentario}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
 }
 
 export interface ProgressoDoNivel {
@@ -37,6 +69,7 @@ function DetalheDaEntrega({ entrega }: { entrega: Entrega }) {
       {entrega.situacao === 'recusada' && entrega.comentario && (
         <p className="text-sm text-red-800">Motivo: {entrega.comentario}</p>
       )}
+      <HistoricoDaEntrega historico={entrega.historico} />
     </>
   )
 }

@@ -1,20 +1,23 @@
-import type { SituacaoEntrega, TipoEtapa } from '@prisma/client'
+import type { DecisaoAvaliacao, SituacaoEntrega, TipoEtapa } from '@prisma/client'
 
 import { prisma } from '@/server/db/prisma'
 import { NotFoundError, ValidationError } from '@/server/http/errors'
-import type {
-  AvaliarInput,
-  EnviarCertificadoInput,
-  EnviarEtapaInput,
-} from '@/server/progresso/progresso.schema'
-import { type Ator, filtroDeVisibilidade } from '@/server/usuarios/usuarios.service'
+import type { EnviarCertificadoInput, EnviarEtapaInput } from '@/server/progresso/progresso.schema'
 
 // Regras em docs/negocio/progresso-envio-e-avaliacao.md.
+
+export interface RegistroDeAvaliacaoDTO {
+  decisao: DecisaoAvaliacao
+  comentario: string | null
+  avaliador: string
+  em: Date
+}
 
 export interface EntregaDTO {
   situacao: SituacaoEntrega
   link: string | null
   comentario: string | null
+  historico: RegistroDeAvaliacaoDTO[]
 }
 
 export interface ProgressoDoNivelDTO {
@@ -26,21 +29,29 @@ export interface ProgressoDoNivelDTO {
   >
 }
 
-export interface PendenciaDTO {
-  alvo: 'etapa' | 'certificado'
-  id: string
-  pessoa: string
-  trilha: string
-  nivel: string
-  item: string
-  link: string | null
-  enviadaEm: Date | null
+const PENDENTE: EntregaDTO = { situacao: 'pendente', link: null, comentario: null, historico: [] }
+
+const INCLUIR_HISTORICO = {
+  avaliacoes: {
+    include: { avaliador: { select: { nome: true } } },
+    orderBy: { createdAt: 'desc' as const },
+  },
 }
 
-const PENDENTE: EntregaDTO = { situacao: 'pendente', link: null, comentario: null }
-const ROTULO_DA_ETAPA: Record<TipoEtapa, string> = {
-  exercicio: 'Exercício',
-  verificacao: 'Verificação',
+interface RegistroDoBanco {
+  decisao: DecisaoAvaliacao
+  comentario: string | null
+  createdAt: Date
+  avaliador: { nome: string }
+}
+
+function paraHistorico(registros: RegistroDoBanco[]): RegistroDeAvaliacaoDTO[] {
+  return registros.map(({ decisao, comentario, createdAt, avaliador }) => ({
+    decisao,
+    comentario,
+    avaliador: avaliador.nome,
+    em: createdAt,
+  }))
 }
 
 async function trilhaNivelAtual(matriculaId: string, usuarioId?: string) {
@@ -64,8 +75,14 @@ async function trilhaNivelAtual(matriculaId: string, usuarioId?: string) {
 export async function progressoDoNivelAtual(matriculaId: string): Promise<ProgressoDoNivelDTO> {
   const { trilhaNivel } = await trilhaNivelAtual(matriculaId)
   const [etapas, envios] = await Promise.all([
-    prisma.etapaNivel.findMany({ where: { matriculaId, trilhaNivelId: trilhaNivel.id } }),
-    prisma.envioCertificado.findMany({ where: { matriculaId, trilhaNivelId: trilhaNivel.id } }),
+    prisma.etapaNivel.findMany({
+      where: { matriculaId, trilhaNivelId: trilhaNivel.id },
+      include: INCLUIR_HISTORICO,
+    }),
+    prisma.envioCertificado.findMany({
+      where: { matriculaId, trilhaNivelId: trilhaNivel.id },
+      include: INCLUIR_HISTORICO,
+    }),
   ])
   const tipos: TipoEtapa[] = ['exercicio', 'verificacao']
 
@@ -77,7 +94,12 @@ export async function progressoDoNivelAtual(matriculaId: string): Promise<Progre
       return {
         tipo,
         ...(etapa
-          ? { situacao: etapa.situacao, link: etapa.evidenciaUrl, comentario: etapa.comentario }
+          ? {
+              situacao: etapa.situacao,
+              link: etapa.evidenciaUrl,
+              comentario: etapa.comentario,
+              historico: paraHistorico(etapa.avaliacoes),
+            }
           : PENDENTE),
       }
     }),
@@ -90,7 +112,12 @@ export async function progressoDoNivelAtual(matriculaId: string): Promise<Progre
         emissor,
         url,
         ...(envio
-          ? { situacao: envio.situacao, link: envio.url, comentario: envio.comentario }
+          ? {
+              situacao: envio.situacao,
+              link: envio.url,
+              comentario: envio.comentario,
+              historico: paraHistorico(envio.avaliacoes),
+            }
           : PENDENTE),
       }
     }),
@@ -152,67 +179,4 @@ export async function enviarCertificado(
     update: dados,
     create: { ...chave, trilhaId: matricula.trilhaId, ...dados },
   })
-}
-
-// Ninguém avalia a própria entrega; gestor só avalia quem lidera.
-function filtroDeQuemAvalia(ator: Ator) {
-  return { matricula: { usuario: { ...filtroDeVisibilidade(ator), NOT: { id: ator.id } } } }
-}
-
-export async function avaliar(ator: Ator, input: AvaliarInput): Promise<void> {
-  const where = { id: input.id, situacao: 'enviada' as const, ...filtroDeQuemAvalia(ator) }
-  const avaliacao = { situacao: input.decisao, comentario: input.comentario, avaliadorId: ator.id }
-  const agora = new Date()
-  const resultado =
-    input.alvo === 'etapa'
-      ? await prisma.etapaNivel.updateMany({ where, data: { ...avaliacao, avaliadaEm: agora } })
-      : await prisma.envioCertificado.updateMany({
-          where,
-          data: { ...avaliacao, avaliadoEm: agora },
-        })
-  if (resultado.count === 0) throw new NotFoundError('Item não encontrado ou já avaliado.')
-}
-
-const INCLUIR_CONTEXTO = {
-  matricula: {
-    select: { usuario: { select: { nome: true } }, trilha: { select: { nome: true } } },
-  },
-  trilhaNivel: { select: { nivel: { select: { nome: true } } } },
-} as const
-
-export async function listarPendentes(ator: Ator): Promise<PendenciaDTO[]> {
-  const where = { situacao: 'enviada' as const, ...filtroDeQuemAvalia(ator) }
-  const [etapas, envios] = await Promise.all([
-    prisma.etapaNivel.findMany({ where, include: INCLUIR_CONTEXTO, orderBy: { enviadaEm: 'asc' } }),
-    prisma.envioCertificado.findMany({
-      where,
-      include: {
-        ...INCLUIR_CONTEXTO,
-        requisito: { select: { certificado: { select: { nome: true } } } },
-      },
-      orderBy: { enviadoEm: 'asc' },
-    }),
-  ])
-  const contexto = (item: (typeof etapas)[number] | (typeof envios)[number]) => ({
-    id: item.id,
-    pessoa: item.matricula.usuario.nome,
-    trilha: item.matricula.trilha.nome,
-    nivel: item.trilhaNivel.nivel.nome,
-  })
-  return [
-    ...etapas.map((etapa) => ({
-      alvo: 'etapa' as const,
-      ...contexto(etapa),
-      item: ROTULO_DA_ETAPA[etapa.tipo],
-      link: etapa.evidenciaUrl,
-      enviadaEm: etapa.enviadaEm,
-    })),
-    ...envios.map((envio) => ({
-      alvo: 'certificado' as const,
-      ...contexto(envio),
-      item: envio.requisito.certificado.nome,
-      link: envio.url,
-      enviadaEm: envio.enviadoEm,
-    })),
-  ]
 }

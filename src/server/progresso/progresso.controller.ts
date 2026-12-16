@@ -4,6 +4,7 @@ import {
   type EstadoDoFormulario,
   lerCampos,
 } from '@/server/http/formulario'
+import * as avaliacoes from '@/server/progresso/avaliacoes.service'
 import {
   avaliarSchema,
   enviarCertificadoSchema,
@@ -12,18 +13,23 @@ import {
 import * as service from '@/server/progresso/progresso.service'
 import type { Ator } from '@/server/usuarios/usuarios.service'
 
+export type { AvaliacaoRecenteDTO, PendenciaDTO } from '@/server/progresso/avaliacoes.service'
 export type {
   EntregaDTO,
-  PendenciaDTO,
   ProgressoDoNivelDTO,
+  RegistroDeAvaliacaoDTO,
 } from '@/server/progresso/progresso.service'
 
 export function progressoDoNivelAtual(matriculaId: string): Promise<service.ProgressoDoNivelDTO> {
   return service.progressoDoNivelAtual(matriculaId)
 }
 
-export function listarPendentes(ator: Ator): Promise<service.PendenciaDTO[]> {
-  return service.listarPendentes(ator)
+export function listarPendentes(ator: Ator): Promise<avaliacoes.PendenciaDTO[]> {
+  return avaliacoes.listarPendentes(ator)
+}
+
+export function listarAvaliacoesRecentes(ator: Ator): Promise<avaliacoes.AvaliacaoRecenteDTO[]> {
+  return avaliacoes.listarAvaliacoesRecentes(ator)
 }
 
 export function enviarEtapa(usuarioId: string, formData: FormData): Promise<EstadoDoFormulario> {
@@ -57,7 +63,7 @@ export function avaliar(ator: Ator, formData: FormData): Promise<EstadoDoFormula
       lerCampos(formData, ['alvo', 'id', 'decisao', 'comentario']),
     )
     if (!dados.success) return errosDosCampos(dados.error)
-    await service.avaliar(ator, dados.data)
+    await avaliacoes.avaliar(ator, dados.data)
     return { sucesso: dados.data.decisao === 'aprovada' ? 'Aprovado.' : 'Recusado.' }
   })
 }
