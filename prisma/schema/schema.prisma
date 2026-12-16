@@ -20,7 +20,8 @@
 generator client {
   provider      = "prisma-client-js"
   // Alpine (musl) + OpenSSL 3 — engine compatível com a imagem node:*-alpine.
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+  // rhel-openssl-3.0.x — runtime das funções da Vercel (Amazon Linux 2023), ver ADR-0041.
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
