@@ -42,6 +42,7 @@ model Usuario {
   matriculas         Matricula[]
   etapasAvaliadas    EtapaNivel[]       @relation("AvaliadorDaEtapa")
   enviosAvaliados    EnvioCertificado[] @relation("AvaliadorDoEnvio")
+  avaliacoesFeitas   Avaliacao[]        @relation("AvaliadorDoRegistro")
   promocoesAprovadas Promocao[]         @relation("AprovadorDaPromocao")
 
   @@index([gestorId])
