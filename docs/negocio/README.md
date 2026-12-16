@@ -38,4 +38,7 @@ O que ainda não foi decidido.
 
 | Regra | Domínio | Status |
 |---|---|---|
-| _(nenhuma ainda — crie a primeira a partir do formato acima)_ | | |
+| [Login por e-mail e senha, e bloqueio por tentativas](./auth-login-e-bloqueio.md) | auth | vigente |
+| [Cadastro de pessoas, papéis e acesso](./usuarios-cadastro-e-acesso.md) | usuarios | vigente |
+| [Matrícula e promoção de nível](./matriculas-matricula-e-promocao.md) | matriculas | vigente |
+| [Envio e avaliação de entregas](./progresso-envio-e-avaliacao.md) | progresso | vigente |
